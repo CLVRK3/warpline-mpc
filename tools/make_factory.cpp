@@ -1566,6 +1566,433 @@ static void addMore5(std::vector<PatchDef>& d) {
     if (d[i].style == "Bass" || d[i].name == "Sub Drop FX") g_low_names.insert(d[i].name);
 }
 
+// ---------------- 1.5: HOUSE (36), DnB / JUNGLE (36), UK GARAGE (32), BREAKCORE (36) ---- made by gen_more6.py ----
+static void addMore6(std::vector<PatchDef>& d) {
+  size_t first = d.size();
+  d.push_back({ "Deep House Chords", "Keys", { T("FM", 2) },
+    cat({ osc(1, 0.6f), uni(1, 3, 0.8f), filt(0, 0, 84, 0.2f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.95f }, { "env_1_sustain", 0.15f }, { "env_1_release", 0.85f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.7f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kChorus, kHall }),
+    { { "env_2", "filter_1_cutoff", 0.22f, false } } });
+  d.push_back({ "Late Night Deep Chords", "Keys", { T("Phase", 3) },
+    cat({ osc(1, 0.6f), uni(1, 3, 0.8f), filt(0, 0, 80, 0.2f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.95f }, { "env_1_sustain", 0.15f }, { "env_1_release", 0.85f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.7f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kChorus, kDelayDot, kHall }),
+    { { "env_2", "filter_1_cutoff", 0.22f, false } } });
+  d.push_back({ "Dub Techno Chord", "Keys", { T("Walsh Function", 1) },
+    cat({ osc(1, 0.6f), uni(1, 3, 0.8f), filt(0, 0, 88, 0.2f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.95f }, { "env_1_sustain", 0.15f }, { "env_1_release", 0.85f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.7f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kDelayQuarter, kVast }),
+    { { "env_2", "filter_1_cutoff", 0.22f, false } } });
+  d.push_back({ "Minor Ninth Stab", "Keys", { T("PM[Simple]", 3) },
+    cat({ osc(1, 0.6f), uni(1, 3, 0.8f), filt(0, 0, 88, 0.2f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.95f }, { "env_1_sustain", 0.15f }, { "env_1_release", 0.85f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.7f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kRoom, kDelay8 }),
+    { { "env_2", "filter_1_cutoff", 0.22f, false } } });
+  d.push_back({ "Lo-Fi House Keys", "Keys", { T("FM", 5) },
+    cat({ osc(1, 0.6f), uni(1, 3, 0.8f), filt(0, 0, 76, 0.2f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.95f }, { "env_1_sustain", 0.15f }, { "env_1_release", 0.85f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.7f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kChorus, kRoom, dist(5, 6) }),
+    { { "env_2", "filter_1_cutoff", 0.22f, false } } });
+  d.push_back({ "Warehouse Chord Stab", "Keys", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 9) },
+    cat({ osc(1, 0.6f), uni(1, 3, 0.8f), filt(0, 0, 92, 0.2f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.95f }, { "env_1_sustain", 0.15f }, { "env_1_release", 0.85f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.7f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kRoom, kDelayDot }),
+    { { "env_2", "filter_1_cutoff", 0.22f, false } } });
+  d.push_back({ "90s House Piano", "Keys", { T("M1 Piano", 2) },
+    cat({ osc(1, 0.65f), filt(0, 0, 104, 0.1f), kEnvLongPluck, kRoom, kChorus }),
+    { { "velocity", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Diva House Piano", "Keys", { T("M1 Piano", 3) },
+    cat({ osc(1, 0.65f), filt(0, 0, 104, 0.1f), kEnvLongPluck, kHall }),
+    { { "velocity", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Korg Organ Stab", "Keys", { T("Walsh Function", 0) },
+    cat({ osc(1, 0.65f), filt(0, 0, 104, 0.1f), kEnvLongPluck, kRoom }),
+    { { "velocity", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Chicago Organ Hit", "Keys", { T("Walsh Function", 5) },
+    cat({ osc(1, 0.65f), filt(0, 0, 104, 0.1f), kEnvLongPluck, kRoom, kDelay8 }),
+    { { "velocity", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Jackin Bass", "Bass", { "@5", "@5" },
+    cat({ osc(1, 0.75f), filt(2, 0, 62, 0.35f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.32f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -5.0f } }, kDry, dist(0, 4), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Tech House Rumble", "Bass", { "@4", "@4" },
+    cat({ osc(1, 0.75f), filt(2, 0, 54, 0.2f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.45f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 10), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Rolling Tech Bass", "Bass", { T("AnalogFour", 1), T("AnalogFour", 1) },
+    cat({ osc(1, 0.75f), filt(2, 0, 58, 0.3f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.28f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 6), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Deep Sine Pluck Bass", "Bass", { "@2", "@2" },
+    cat({ osc(1, 0.75f), filt(2, 0, 80, 0.0f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.4f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -5.0f } }, kDry, dist(0, 3), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Disco Octave Bass", "Bass", { "@4", "@4" },
+    cat({ osc(1, 0.75f), { { "osc_2_on", 1 }, { "osc_2_level", 0.45f }, { "osc_2_transpose", 12 }, { "osc_2_destination", 0 } }, filt(2, 0, 68, 0.25f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.3f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 4), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Donk Bass", "Bass", { T("FM", 7), T("FM", 7) },
+    cat({ osc(1, 0.75f), filt(2, 0, 74, 0.4f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.18f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 6), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Minimal Click Bass", "Bass", { T("Mod Sine", 2), T("Mod Sine", 2) },
+    cat({ osc(1, 0.75f), filt(2, 0, 70, 0.15f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.2f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 2), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Afro House Log Bass", "Bass", { T("Karplus Strong", 2), T("Karplus Strong", 2) },
+    cat({ osc(1, 0.75f), filt(2, 0, 72, 0.1f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.8f }, { "env_1_sustain", 0.4f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.35f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 2), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Acid Squelch 909", "Bass", { "@4" },
+    cat({ osc(1, 0.75f), filt(4, 0, 56, 0.72f, 10), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.7f }, { "env_1_sustain", 0.5f }, { "env_1_release", 0.2f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.42f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 6), kDelay16, lfoTempo(1, 9) }),
+    { { "env_2", "filter_1_cutoff", 0.38f, false }, { "velocity", "filter_1_resonance", 0.15f, false }, { "lfo_1", "filter_1_cutoff", 0.12f, true } }, { 0 } });
+  d.push_back({ "Square Acid", "Bass", { "@5" },
+    cat({ osc(1, 0.75f), filt(4, 0, 52, 0.68f, 10), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.7f }, { "env_1_sustain", 0.5f }, { "env_1_release", 0.2f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.42f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 6), kDelay16, lfoTempo(1, 10) }),
+    { { "env_2", "filter_1_cutoff", 0.38f, false }, { "velocity", "filter_1_resonance", 0.15f, false }, { "lfo_1", "filter_1_cutoff", 0.12f, true } }, { 0 } });
+  d.push_back({ "Acid Rave Line", "Bass", { "@4" },
+    cat({ osc(1, 0.75f), filt(4, 0, 60, 0.78f, 10), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.7f }, { "env_1_sustain", 0.5f }, { "env_1_release", 0.2f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.42f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 6), kDelay16, lfoTempo(1, 9) }),
+    { { "env_2", "filter_1_cutoff", 0.38f, false }, { "velocity", "filter_1_resonance", 0.15f, false }, { "lfo_1", "filter_1_cutoff", 0.12f, true } }, { 0 } });
+  d.push_back({ "Hypno Acid", "Bass", { "@4" },
+    cat({ osc(1, 0.75f), filt(4, 0, 50, 0.7f, 10), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.7f }, { "env_1_sustain", 0.5f }, { "env_1_release", 0.2f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.42f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 6), kDelay16, lfoTempo(1, 7) }),
+    { { "env_2", "filter_1_cutoff", 0.38f, false }, { "velocity", "filter_1_resonance", 0.15f, false }, { "lfo_1", "filter_1_cutoff", 0.12f, true } }, { 0 } });
+  d.push_back({ "Detroit Strings", "Pad", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 8) },
+    cat({ osc(1, 0.6f), uni(1, 5, 1.8f), filt(0, 0, 82, 0.15f), kEnvPad, kChorus, kHall, lfoHz(1, -1.6f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.1f, true } }, { 1 } });
+  d.push_back({ "Deep House Pad", "Pad", { T("Prophet VS Wave", 2) },
+    cat({ osc(1, 0.6f), uni(1, 5, 1.8f), filt(0, 0, 82, 0.15f), kEnvPad, kChorus, kVast, lfoHz(1, -1.6f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.1f, true } }, { 1 } });
+  d.push_back({ "Filtered Disco Pad", "Pad", { "@4" },
+    cat({ osc(1, 0.6f), uni(1, 5, 1.8f), filt(0, 0, 82, 0.15f), kEnvPad, kPhaser, kHall, lfoHz(1, -1.6f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.1f, true } }, { 1 } });
+  d.push_back({ "Afro House Pad", "Pad", { T("Additive Synth", 4) },
+    cat({ osc(1, 0.6f), uni(1, 5, 1.8f), filt(0, 0, 82, 0.15f), kEnvPad, kChorus, kShimmer, lfoHz(1, -1.6f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.1f, true } }, { 1 } });
+  d.push_back({ "Progressive House Pluck", "Pluck", { "@4" },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvPluck, kRoom, kDelayDot, lfoTempo(1, 8) }),
+    { { "env_2", "filter_1_cutoff", 0.35f, false } }, { 1 } });
+  d.push_back({ "Afro Marimba Pluck", "Pluck", { T("Karplus Strong", 0) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvPluck, kRoom, kDelay8, lfoTempo(1, 8) }),
+    { { "env_2", "filter_1_cutoff", 0.2f, false } }, { 1 } });
+  d.push_back({ "Minimal Bleep", "Pluck", { "@2" },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvPerc, kDelayDot, kRoom, lfoTempo(1, 8) }),
+    { { "env_2", "osc_1_transpose", 0.08f, false } }, { 1 } });
+  d.push_back({ "Techno Ping", "Pluck", { T("FM", 8) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvPerc, kDelayQuarter, kHall, lfoTempo(1, 8) }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } }, { 1 } });
+  d.push_back({ "French Filter Lead", "Lead", { "@4" },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvLead, kPhaser, kRoom, lfoTempo(1, 8) }),
+    { { "lfo_1", "filter_1_cutoff", 0.25f, true } }, { 1 } });
+  d.push_back({ "Rave Organ Lead", "Lead", { T("Walsh Function", 1) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvLead, kRoom, kDelay8, lfoTempo(1, 8) }),
+    { { "env_2", "filter_1_cutoff", 0.2f, false } }, { 1 } });
+  d.push_back({ "House Vox Chop", "Vocal", { T("Vocorder", 4) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvPluck, kRoom, kDelay16, lfoTempo(1, 8) }),
+    { { "env_2", "osc_1_wave_frame", 0.5f, false } }, { 1 } });
+  d.push_back({ "Soulful House Vox", "Vocal", { T("GMa Vowel", 2) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvSoftLead, kChorus, kHall, lfoTempo(1, 8) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.3f, true } }, { 1 } });
+  d.push_back({ "Peak Time Stab", "Pluck", { T("Hardcore FM", 1) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvHit, kRoom, dist(1, 6), lfoTempo(1, 8) }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } }, { 1 } });
+  d.push_back({ "Techno Rumble Drone", "FX", { "@4" },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.5f), filt(0, 0, 96, 0.25f), kEnvSwell, kVast, dist(0, 12), lfoTempo(1, 8) }),
+    { { "lfo_1", "filter_1_cutoff", 0.2f, true } }, { 1 } });
+  d.push_back({ "Neuro Chainsaw", "Bass", { T("Hardcore FM", 6), "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 82, 0.45f, 10), kEnvBass, kMono, kDry, dist(2, 12), kComp, lfoTempo(1, 10) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Neurofunk Squelch", "Bass", { T("Phase Distortion", 3), "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(4, 0, 74, 0.6f, 8), kEnvBass, kMono, kDry, dist(1, 10), kComp, lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Reese Growl Hybrid", "Bass", { "@4", "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(5, 0, 80, 0.5f), kEnvBass, kMono, kDry, dist(0, 10), kComp, lfoTempo(1, 9) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Mechanical Neuro", "Bass", { T("RMFM", 2), "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(6, 0, 84, 0.55f), kEnvBass, kMono, kDry, dist(1, 12), kComp, lfoTempo(1, 10) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Vowel Neuro", "Bass", { T("FormantStep", 2), "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(5, 1, 78, 0.5f), kEnvBass, kMono, kDry, dist(0, 10), kComp, lfoTempo(1, 10) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Crunch Neuro", "Bass", { T("Folding", 3), "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 80, 0.4f, 12), kEnvBass, kMono, kDry, dist(2, 14), kComp, lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Halftime Wub", "Bass", { "@5", "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(0, 0, 70, 0.5f, 8), kEnvBass, kMono, kDry, dist(0, 10), kComp, lfoTempo(1, 8) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Jump Up Hoover Bass", "Bass", { T("Alpha Juno SawPWM", 4), "@2" },
+    cat({ osc(1, 0.7f), uni(1, 3, 1.2f), osc(2, 0.35f, -12), { { "osc_2_destination", 4 } }, filt(0, 1, 72, 0.45f, 8), kEnvBass, kMono, kDry, dist(0, 8), kComp, lfoTempo(1, 9) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.6f, false }, { "lfo_1", "filter_1_cutoff", 0.32f, false } }, { 3 } });
+  d.push_back({ "Roller Reese", "Bass", { "@4", "@4" },
+    cat({ osc(1, 0.6f), uni(1, 7, 2.8f), osc(2, 0.4f, -12), uni(2, 3, 0.8f), filt(2, 1, 70, 0.25f, 6), kEnvBass, kMono, kDry, kChorus, kComp, lfoHz(1, -2.2f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.12f, true }, { "lfo_1", "osc_1_unison_detune", 0.12f, false } }, { 1 } });
+  d.push_back({ "Deep Space Reese", "Bass", { "@4", "@4" },
+    cat({ osc(1, 0.6f), uni(1, 8, 3.4f), osc(2, 0.4f, -12), uni(2, 3, 0.8f), filt(2, 1, 64, 0.25f, 6), kEnvBass, kMono, kDry, kPhaser, kComp, lfoHz(1, -2.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.12f, true }, { "lfo_1", "osc_1_unison_detune", 0.12f, false } }, { 1 } });
+  d.push_back({ "Minimal Reese", "Bass", { "@4", "@4" },
+    cat({ osc(1, 0.6f), uni(1, 5, 1.6f), osc(2, 0.4f, -12), uni(2, 3, 0.8f), filt(2, 1, 66, 0.25f, 6), kEnvBass, kMono, kDry, dist(0, 6), kComp, lfoHz(1, -1.6f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.12f, true }, { "lfo_1", "osc_1_unison_detune", 0.12f, false } }, { 1 } });
+  d.push_back({ "Cold Reese", "Bass", { "@4", "@4" },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.2f), osc(2, 0.4f, -12), uni(2, 3, 0.8f), filt(2, 1, 58, 0.25f, 6), kEnvBass, kMono, kDry, kFlanger, kComp, lfoHz(1, -3.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.12f, true }, { "lfo_1", "osc_1_unison_detune", 0.12f, false } }, { 1 } });
+  d.push_back({ "Jungle Boom Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnv808, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -3.0f } }, kDry, dist(0, 5) }),
+    { { "env_2", "osc_1_transpose", 0.1f, false } } });
+  d.push_back({ "Dread Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnv808, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -4.5f } }, kDry, dist(0, 3) }),
+    {  } });
+  d.push_back({ "Liquid Glide Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnv808, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -2.2f } }, kDry, dist(0, 1) }),
+    {  } });
+  d.push_back({ "Steppers Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnv808, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -6.0f } }, kDry, dist(0, 4) }),
+    { { "env_2", "osc_1_transpose", 0.04f, false } } });
+  d.push_back({ "Liquid Soul Keys", "Rhodes", { T("FM", 3) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvRhodes, kChorus, kHall, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Dusk Liquid Pad", "Pad", { T("Prophet VS Wave", 7) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvDream, kChorus, kVast, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Liquid Harp", "Pluck", { T("Additive Synth", 3) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvLongPluck, kHall, kDelayDot, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Starlight Liquid Bell", "Bell", { T("FM", 10) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvBellLong, kShimmer, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Rainy Strings", "Strings", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 8) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvBow, kChorus, kVast, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Liquid Choir", "Vocal", { T("GMa Vowel", 1) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvChoir, kChorus, kHall, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Intelligent DnB Pad", "Pad", { T("Additive Synth", 6) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvDream, kShimmer, kDelayQuarter, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Atmos Piano", "Keys", { T("M1 Piano", 1) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 92, 0.1f), kEnvLongPluck, kVast, lfoHz(1, -2.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Amen Era Rave Stab", "Pluck", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 10) },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvPluck, kRoom, kDelay16, lfoHz(1, 1.2f) }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } }, { 1 } });
+  d.push_back({ "Jungle Organ Stab", "Keys", { T("Walsh Function", 6) },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvPluck, kRoom, kDelayDot, lfoHz(1, 1.2f) }),
+    { { "velocity", "filter_1_cutoff", 0.15f, false } }, { 1 } });
+  d.push_back({ "Ragga Lead", "Lead", { "@5" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvLead, kRoom, kDelayDot, lfoHz(1, 1.2f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Soundboy Siren", "FX", { "@2" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvLead, kDelayDot, kHall, lfoHz(1, 1.2f) }),
+    { { "lfo_1", "osc_1_transpose", 0.12f, true } }, { 1 } });
+  d.push_back({ "Dancefloor Supersaw", "Lead", { "@4" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvFestival, kHall, kDelay16, lfoHz(1, 1.2f) }),
+    { { "env_2", "filter_1_cutoff", 0.2f, false } }, { 1 } });
+  d.push_back({ "Neuro Stab Hit", "Pluck", { T("Hardcore FM", 7) },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvHit, dist(1, 10), kRoom, lfoHz(1, 1.2f) }),
+    { { "env_2", "osc_1_wave_frame", 0.5f, false } }, { 1 } });
+  d.push_back({ "Jungle Brass Stab", "Brass", { "@4" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvBrass, kRoom, lfoHz(1, 1.2f) }),
+    { { "env_2", "filter_1_cutoff", 0.35f, false } }, { 1 } });
+  d.push_back({ "Amen Snare Tone", "Perc", { "@3" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvPerc, kRoom, kNoise, lfoHz(1, 1.2f) }),
+    { { "env_2", "osc_1_transpose", 0.12f, false } }, { 1 } });
+  d.push_back({ "Dark Atmos Swell", "FX", { T("AmaizingNoises DarkSynth", 2) },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvSwell, kVast, kPhaser, lfoHz(1, 1.2f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.15f, true } }, { 1 } });
+  d.push_back({ "Rewind FX", "FX", { "@4" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvSwell, kDelayQuarter, kHall, lfoHz(1, 1.2f) }),
+    { { "lfo_1", "osc_1_transpose", 0.3f, true } }, { 1 } });
+  d.push_back({ "Bleep Jungle Arp", "Arp", { "@2" },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvArp, kDelayDot, kRoom, lfoHz(1, 1.2f) }),
+    { { "env_2", "osc_1_transpose", 0.06f, false } }, { 1 } });
+  d.push_back({ "Rave Piano Stab", "Keys", { T("M1 Piano", 4) },
+    cat({ osc(1, 0.62f), uni(1, 4, 2.2f), filt(0, 0, 100, 0.2f), kEnvLongPluck, kRoom, kDelay8, lfoHz(1, 1.2f) }),
+    { { "velocity", "filter_1_cutoff", 0.15f, false } }, { 1 } });
+  d.push_back({ "Niche Organ Bass", "Bass", { T("Walsh Function", 8), "@2" },
+    cat({ osc(1, 0.7f), osc(2, 0.35f, -12), filt(0, 0, 64, 0.3f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.75f }, { "env_1_sustain", 0.45f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.3f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 6), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.32f, false }, { "velocity", "filter_1_cutoff", 0.12f, false } } });
+  d.push_back({ "Bumpy 4x4 Bass", "Bass", { "@5", "@2" },
+    cat({ osc(1, 0.7f), osc(2, 0.35f, -12), filt(0, 0, 60, 0.3f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.75f }, { "env_1_sustain", 0.45f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.28f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 6), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.32f, false }, { "velocity", "filter_1_cutoff", 0.12f, false } } });
+  d.push_back({ "Garage Pluck Bass", "Bass", { T("Walsh Function", 9), "@2" },
+    cat({ osc(1, 0.7f), osc(2, 0.35f, -12), filt(0, 0, 70, 0.25f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.75f }, { "env_1_sustain", 0.45f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.22f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 4), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.32f, false }, { "velocity", "filter_1_cutoff", 0.12f, false } } });
+  d.push_back({ "Sunday Organ Bass", "Bass", { T("Walsh Function", 10), "@2" },
+    cat({ osc(1, 0.7f), osc(2, 0.35f, -12), filt(0, 0, 62, 0.25f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.75f }, { "env_1_sustain", 0.45f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.38f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 4), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.32f, false }, { "velocity", "filter_1_cutoff", 0.12f, false } } });
+  d.push_back({ "Swing Organ Bass", "Bass", { T("Walsh Function", 11), "@2" },
+    cat({ osc(1, 0.7f), osc(2, 0.35f, -12), filt(0, 0, 66, 0.2f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.75f }, { "env_1_sustain", 0.45f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.3f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 5), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.32f, false }, { "velocity", "filter_1_cutoff", 0.12f, false } } });
+  d.push_back({ "Bassline Organ Growl", "Bass", { T("Walsh Function", 12), "@2" },
+    cat({ osc(1, 0.7f), osc(2, 0.35f, -12), filt(0, 0, 58, 0.4f, 4), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.75f }, { "env_1_sustain", 0.45f }, { "env_1_release", 0.25f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.4f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, kMonoGlide, kDry, dist(0, 10), kComp }),
+    { { "env_2", "filter_1_cutoff", 0.32f, false }, { "velocity", "filter_1_cutoff", 0.12f, false } } });
+  d.push_back({ "Niche Wobble", "Bass", { "@5" },
+    cat({ osc(1, 0.75f), uni(1, 3, 0.8f), filt(2, 0, 62, 0.35f, 8), kEnvBass, kMono, kDry, dist(0, 8), kComp, lfoTempo(1, 9) }),
+    { { "lfo_1", "filter_1_cutoff", 0.45f, false }, { "lfo_1", "osc_1_wave_frame", 0.4f, false } }, { 1 } });
+  d.push_back({ "Bassline Talker", "Bass", { T("Vocorder", 3) },
+    cat({ osc(1, 0.75f), uni(1, 2, 0.6f), filt(2, 0, 70, 0.35f, 8), kEnvBass, kMono, kDry, dist(0, 8), kComp, lfoTempo(1, 10) }),
+    { { "lfo_1", "filter_1_cutoff", 0.45f, false }, { "lfo_1", "osc_1_wave_frame", 0.4f, false } }, { 1 } });
+  d.push_back({ "Speed Garage Wob", "Bass", { "@4" },
+    cat({ osc(1, 0.75f), uni(1, 6, 2.6f), filt(2, 0, 70, 0.35f, 8), kEnvBass, kMono, kDry, dist(0, 8), kComp, lfoTempo(1, 9) }),
+    { { "lfo_1", "filter_1_cutoff", 0.3f, false }, { "lfo_1", "osc_1_wave_frame", 0.4f, false } }, { 1 } });
+  d.push_back({ "Sheffield Bassline", "Bass", { T("FormantStep", 1) },
+    cat({ osc(1, 0.75f), uni(1, 1, 0.0f), filt(2, 0, 68, 0.35f, 8), kEnvBass, kMono, kDry, dist(0, 8), kComp, lfoTempo(1, 9) }),
+    { { "lfo_1", "filter_1_cutoff", 0.4f, false }, { "lfo_1", "osc_1_wave_frame", 0.4f, false } }, { 1 } });
+  d.push_back({ "Garage Glide Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnvBass, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -2.5f } }, kDry, dist(0, 2) }),
+    { { "env_2", "osc_1_transpose", 0.03f, false } } });
+  d.push_back({ "Bouncy Garage Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnvBass, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -5.0f } }, kDry, dist(0, 4) }),
+    { { "env_2", "osc_1_transpose", 0.03f, false } } });
+  d.push_back({ "Warm 2-Step Sub", "Bass", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 90, 0.0f), kEnvBass, { { "polyphony", 1.0f }, { "legato", 1.0f }, { "portamento_time", -4.0f } }, kDry, dist(0, 1) }),
+    { { "env_2", "osc_1_transpose", 0.03f, false } } });
+  d.push_back({ "Garage Rhodes Stab", "Keys", { T("FM", 1) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvRhodes, kChorus, kRoom }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Dub Garage Chord", "Keys", { T("Walsh Function", 1) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvPluck, kDelayQuarter, kHall }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Shuffle Organ Stab", "Keys", { T("Walsh Function", 7) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvPluck, kRoom, kDelayDot }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Silky Garage Keys", "Keys", { T("Phase", 6) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvRhodes, kChorus, kHall }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Bright Garage Piano", "Keys", { T("M1 Piano", 5) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvLongPluck, kRoom }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Garage Brass Stab", "Keys", { "@4" },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvHit, kRoom, kDelay8 }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Minor 7 Garage Stab", "Keys", { T("PM[Simple]", 4) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvPluck, kRoom, kDelay16 }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Wurly Garage Keys", "Keys", { T("FM", 11) },
+    cat({ osc(1, 0.65f), uni(1, 2, 0.4f), filt(0, 0, 100, 0.15f), kEnvKeys, kChorus, kRoom }),
+    { { "env_2", "filter_1_cutoff", 0.15f, false } } });
+  d.push_back({ "Garage Vowel Chop", "Vocal", { T("GMa Vowel", 3) },
+    cat({ osc(1, 0.65f, 0), filt(5, 0, 96, 0.3f), kEnvPluck, kRoom, kDelay8 }),
+    { { "env_2", "osc_1_wave_frame", 0.6f, false }, { "velocity", "filter_1_cutoff", 0.1f, false } } });
+  d.push_back({ "Pitched Diva Chop", "Vocal", { T("Vocorder", 5) },
+    cat({ osc(1, 0.65f, 12), filt(5, 0, 96, 0.3f), kEnvPluck, kRoom, kDelay8 }),
+    { { "env_2", "osc_1_wave_frame", 0.6f, false }, { "velocity", "filter_1_cutoff", 0.1f, false } } });
+  d.push_back({ "Breathy Vox Stab", "Vocal", { T("Formant", 2) },
+    cat({ osc(1, 0.65f, 0), filt(5, 0, 96, 0.3f), kEnvPluck, kRoom, kDelay8 }),
+    { { "env_2", "osc_1_wave_frame", 0.6f, false }, { "velocity", "filter_1_cutoff", 0.1f, false } } });
+  d.push_back({ "Ah Chop", "Vocal", { T("GMa Vowel", 4) },
+    cat({ osc(1, 0.65f, 0), filt(5, 0, 96, 0.3f), kEnvPluck, kRoom, kDelay8 }),
+    { { "env_2", "osc_1_wave_frame", 0.6f, false }, { "velocity", "filter_1_cutoff", 0.1f, false } } });
+  d.push_back({ "Garage Dream Pad", "Pad", { T("Prophet VS Wave", 8) },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvPad, kChorus, kHall, lfoHz(1, -1.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Twilight 2-Step Pad", "Pad", { "@3" },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvDream, kChorus, kVast, lfoHz(1, -1.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Garage Glass Bell", "Bell", { T("Additive Synth", 7) },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvBellLong, kRoom, kDelayDot, lfoHz(1, -1.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Sweet Garage Lead", "Lead", { "@2" },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvSoftLead, kMonoGlide, kHall, kDelayDot, lfoHz(1, -1.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Garage Flute Lead", "Lead", { "@3" },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvSoftLead, kMonoGlide, kRoom, kDelay8, lfoHz(1, -1.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "2-Step Pluck Arp", "Arp", { T("Karplus Strong", 1) },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvArp, kRoom, kDelay16, lfoHz(1, -1.8f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.06f, true } }, { 1 } });
+  d.push_back({ "Garage Riser", "FX", { "@4" },
+    cat({ osc(1, 0.6f), uni(1, 4, 1.4f), filt(0, 0, 90, 0.12f), kEnvSwell, kHall, kNoise, lfoHz(1, -1.8f) }),
+    { { "env_2", "filter_1_cutoff", 0.5f, false } }, { 1 } });
+  d.push_back({ "Gabber Kick", "Perc", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 120, 0.0f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.72f }, { "env_1_sustain", 0.0f }, { "env_1_release", 0.5f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.5f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1 } }, kDry, dist(1, 18) }),
+    { { "env_2", "osc_1_transpose", 0.42f, false } } });
+  d.push_back({ "Speedcore Kick", "Perc", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 120, 0.0f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.72f }, { "env_1_sustain", 0.0f }, { "env_1_release", 0.5f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.42f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1 } }, kDry, dist(1, 20) }),
+    { { "env_2", "osc_1_transpose", 0.38f, false } } });
+  d.push_back({ "Distorted Kick Tone", "Perc", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 120, 0.0f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.72f }, { "env_1_sustain", 0.0f }, { "env_1_release", 0.5f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.55f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1 } }, kDry, dist(0, 14) }),
+    { { "env_2", "osc_1_transpose", 0.3f, false } } });
+  d.push_back({ "Hardcore Thump", "Perc", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 120, 0.0f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.72f }, { "env_1_sustain", 0.0f }, { "env_1_release", 0.5f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.6f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1 } }, kDry, dist(2, 12) }),
+    { { "env_2", "osc_1_transpose", 0.34f, false } } });
+  d.push_back({ "Bitcrush Kick", "Perc", { "@2" },
+    cat({ osc(1, 0.85f), filt(0, 0, 120, 0.0f), { { "env_1_attack", 0.0f }, { "env_1_decay", 0.72f }, { "env_1_sustain", 0.0f }, { "env_1_release", 0.5f }, { "env_2_attack", 0.0f }, { "env_2_decay", 0.5f }, { "env_2_sustain", 0.0f }, { "env_2_release", 0.5f } }, { { "polyphony", 1 } }, kDry, dist(4, 10) }),
+    { { "env_2", "osc_1_transpose", 0.36f, false } } });
+  d.push_back({ "Crushed Snare Tone", "Perc", { "@3" },
+    cat({ osc(1, 0.7f), filt(0, 0, 110, 0.2f), kEnvPerc, kNoise, kRoom, dist(4, 10) }),
+    { { "env_2", "osc_1_transpose", 0.15f, false } } });
+  d.push_back({ "Glitch Click Hit", "Perc", { "@5" },
+    cat({ osc(1, 0.7f), filt(0, 0, 110, 0.2f), kEnvHit, dist(5, 12), kRoom }),
+    { { "env_2", "osc_1_transpose", 0.3f, false } } });
+  d.push_back({ "Metal Crash Hit", "Perc", { T("FM", 12) },
+    cat({ osc(1, 0.7f), filt(0, 0, 110, 0.2f), kEnvBellLong, kNoise, kHall, dist(1, 8) }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } } });
+  d.push_back({ "Breakcore Reese", "Bass", { "@4", "@2" },
+    cat({ osc(1, 0.6f), uni(1, 8, 3.8f), osc(2, 0.4f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 78, 0.35f, 10), kEnvBass, kMono, kDry, dist(1, 14), kComp, lfoHz(1, -1.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.18f, true } }, { 1 } });
+  d.push_back({ "Bitcrushed Reese", "Bass", { "@4", "@2" },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.8f), osc(2, 0.4f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 78, 0.35f, 10), kEnvBass, kMono, kDry, dist(4, 12), kComp, lfoHz(1, -1.0f) }),
+    { { "lfo_1", "filter_1_cutoff", 0.15f, true } }, { 1 } });
+  d.push_back({ "Downsampled Bass", "Bass", { "@5", "@2" },
+    cat({ osc(1, 0.6f), uni(1, 2, 0.4f), osc(2, 0.4f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 78, 0.35f, 10), kEnvBass, kMono, kDry, dist(5, 14), kComp, lfoHz(1, -1.0f) }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } }, { 1 } });
+  d.push_back({ "Mangled FM Bass", "Bass", { T("Hardcore FM", 9), "@2" },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.0f), osc(2, 0.4f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 78, 0.35f, 10), kEnvBass, kMono, kDry, dist(2, 14), kComp, lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.7f, false } }, { 1 } });
+  d.push_back({ "Amen Pressure Bass", "Bass", { T("Folding", 5), "@2" },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.4f), osc(2, 0.4f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 78, 0.35f, 10), kEnvBass, kMono, kDry, dist(1, 16), kComp, lfoHz(1, -1.0f) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.5f, false }, { "lfo_1", "filter_1_cutoff", 0.2f, false } }, { 1 } });
+  d.push_back({ "Stutter Sub", "Bass", { "@2", "@2" },
+    cat({ osc(1, 0.6f), uni(1, 1, 0.0f), osc(2, 0.4f, -12), { { "osc_2_destination", 4 } }, filt(1, 0, 78, 0.35f, 10), kEnvBass, kMono, kDry, dist(0, 6), kComp, lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_level", -0.6f, false } }, { 2 } });
+  d.push_back({ "Screaming FM Lead", "Lead", { T("Hardcore FM", 4) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvLead, kMonoGlide, dist(1, 12), kRoom, lfoHz(1, 2.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Chiptune Lead", "Lead", { T("PPG Wave[4bit]", 1) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvLead, kMonoGlide, dist(5, 8), kDelay16, lfoHz(1, 2.8f) }),
+    { { "lfo_1", "osc_1_tune", 0.015f, true } }, { 1 } });
+  d.push_back({ "8-Bit Square Arp", "Lead", { "@5" },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvArp, dist(4, 8), kDelay16, lfoTempo(1, 11) }),
+    { { "env_2", "osc_1_transpose", 0.06f, false } }, { 1 } });
+  d.push_back({ "Glitch Stutter Lead", "Lead", { "@4" },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvLead, kMonoGlide, dist(1, 8), kRoom, lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_level", -0.7f, false } }, { 2 } });
+  d.push_back({ "Rave Hoover Scream", "Lead", { T("Alpha Juno SawPWM", 5) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvLead, kChorus, kRoom, dist(0, 10), lfoHz(1, 1.0f) }),
+    { { "env_2", "osc_1_transpose", -0.05f, false } }, { 1 } });
+  d.push_back({ "Pitch Dive Lead", "Lead", { "@4" },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvLead, kMonoGlide, dist(1, 10), kDelayDot, lfoHz(1, 1.0f) }),
+    { { "env_2", "osc_1_transpose", -0.25f, false } }, { 1 } });
+  d.push_back({ "Broken Toy Lead", "Lead", { T("TE OP-1", 3) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvSoftLead, kMonoGlide, dist(5, 10), kRoom, lfoHz(1, 1.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.04f, true } }, { 1 } });
+  d.push_back({ "Distorted Sine Wail", "Lead", { "@2" },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.2f), filt(0, 0, 108, 0.2f), kEnvLead, kMonoGlide, dist(2, 14), kHall, lfoHz(1, 2.2f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Breakcore Rave Stab", "Pluck", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 11) },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.8f), filt(0, 0, 104, 0.2f), kEnvHit, kRoom, dist(1, 10), lfoTempo(1, 11) }),
+    { { "env_2", "filter_1_cutoff", 0.3f, false } }, { 2 } });
+  d.push_back({ "Crushed Organ Stab", "Keys", { T("Walsh Function", 1) },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.8f), filt(0, 0, 104, 0.2f), kEnvHit, kRoom, dist(4, 6), lfoTempo(1, 11) }),
+    { { "env_2", "filter_1_cutoff", 0.25f, false } }, { 2 } });
+  d.push_back({ "Mashup Orchestra Hit", "Pluck", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 12) },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.8f), filt(0, 0, 104, 0.2f), kEnvHit, kHall, dist(0, 8), lfoTempo(1, 11) }),
+    { { "env_2", "filter_1_cutoff", 0.2f, false } }, { 2 } });
+  d.push_back({ "Hyper Chord Stab", "Pluck", { "@4" },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.8f), filt(0, 0, 104, 0.2f), kEnvHit, kRoom, dist(1, 12), lfoTempo(1, 11) }),
+    { { "env_2", "filter_1_cutoff", 0.35f, false } }, { 2 } });
+  d.push_back({ "Glitch Chord Chop", "Keys", { T("Phase", 7) },
+    cat({ osc(1, 0.6f), uni(1, 6, 2.8f), filt(0, 0, 104, 0.2f), kEnvHit, kDelay16, kRoom, dist(5, 8), lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_level", -0.5f, false } }, { 2 } });
+  d.push_back({ "Sad Breakcore Strings", "Strings", { T("M1 Wavetable[Mini][2048-44.1khz-32bit]", 8) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.0f), filt(0, 0, 90, 0.1f), kEnvBow, kChorus, kVast, dist(5, 4), lfoHz(1, 0.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Broken Music Box", "Bell", { T("FM", 13) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.0f), filt(0, 0, 90, 0.1f), kEnvBellLong, kHall, dist(4, 6), lfoHz(1, 0.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Tape Warble Pad", "Pad", { T("Prophet VS Wave", 9) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.0f), filt(0, 0, 90, 0.1f), kEnvDream, kChorus, kVast, lfoHz(1, 0.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Cyber Angel Pad", "Pad", { T("Additive Synth", 8) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.0f), filt(0, 0, 90, 0.1f), kEnvDream, kShimmer, kDelayQuarter, lfoHz(1, 0.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Lo-Fi Glitch Piano", "Keys", { T("M1 Piano", 6) },
+    cat({ osc(1, 0.6f), uni(1, 3, 1.0f), filt(0, 0, 90, 0.1f), kEnvLongPluck, kRoom, dist(5, 8), lfoHz(1, 0.6f) }),
+    { { "lfo_1", "osc_1_tune", 0.02f, true } }, { 1 } });
+  d.push_back({ "Breakcore Noise Riser", "FX", { T("Noise", 1) },
+    cat({ osc(1, 0.6f), filt(0, 0, 100, 0.25f), kEnvSwell, kHall, dist(1, 10), lfoHz(1, 0.0f) }),
+    { { "env_2", "filter_1_cutoff", 0.6f, false }, { "env_2", "osc_1_transpose", 0.2f, false } }, { 1 } });
+  d.push_back({ "Digital Meltdown", "FX", { T("Random Spectrum", 2) },
+    cat({ osc(1, 0.6f), filt(0, 0, 100, 0.25f), kEnvSwell, dist(5, 14), kDelayDot, lfoTempo(1, 11) }),
+    { { "lfo_1", "osc_1_wave_frame", 0.9f, false } }, { 2 } });
+  d.push_back({ "Bit Rain FX", "FX", { T("Noise", 3) },
+    cat({ osc(1, 0.6f), filt(0, 0, 100, 0.25f), kEnvPad, dist(4, 12), kVast, lfoTempo(1, 12) }),
+    { { "lfo_1", "filter_1_cutoff", 0.4f, true } }, { 2 } });
+  d.push_back({ "Tape Stop Dive", "FX", { "@4" },
+    cat({ osc(1, 0.6f), filt(0, 0, 100, 0.25f), kEnvLead, dist(0, 8), kRoom, lfoHz(1, 0.0f) }),
+    { { "env_2", "osc_1_transpose", -0.45f, false } }, { 1 } });
+  for (size_t i = first; i < d.size(); ++i)
+    if (d[i].style == "Bass") g_low_names.insert(d[i].name);
+}
+
 int main(int argc, char** argv) {
   if (argc < 3) {
     std::fprintf(stderr, "usage: make_factory <open-vital-resources> <out Patches folder>\n");
@@ -1715,6 +2142,7 @@ int main(int argc, char** argv) {
   addMore3(defs);
   addMore4(defs);
   addMore5(defs);
+  addMore6(defs);
   {
     std::map<std::string, int> seen;
     for (const PatchDef& d : defs)

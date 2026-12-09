@@ -1,6 +1,8 @@
 # Warpline factory genres: <patch file>|<genre>,<genre>   (made by tools/genres.py)
 AR 2-Step Arp.vital|UK Garage
+AR 2-Step Pluck Arp.vital|UK Garage
 AR Acid Arp.vital|House / Techno
+AR Bleep Jungle Arp.vital|DnB / Jungle
 AR Crystal Steps.vital|EDM
 AR Dark Pulse Seq.vital|Trap / Rage,House / Techno
 AR Gated Choir.vital|Ambient / Cinematic
@@ -17,11 +19,13 @@ AR Sidechain Stabs.vital|EDM,House / Techno
 AR Trance Gate Pad.vital|EDM
 AR Triplet Motion.vital|EDM
 BL Bowl Resonance.vital|Trap / Rage,Ambient / Cinematic
+BL Broken Music Box.vital|Lo-Fi / Chill,Breakcore
 BL Church Bell.vital|Trap / Rage,Hip-Hop
 BL Crystal Bell.vital|Pop
 BL FM Bell Pad.vital|Ambient / Cinematic
 BL Gamelan.vital|Ambient / Cinematic
 BL Garage Bell.vital|UK Garage
+BL Garage Glass Bell.vital|UK Garage
 BL Glass Chimes.vital|Pop
 BL Glockenspiel.vital|Trap / Rage
 BL Ice Toll.vital|Trap / Rage
@@ -29,11 +33,12 @@ BL Liquid Bell.vital|DnB / Jungle
 BL Lux Toll.vital|Trap / Rage
 BL Marimba Wood.vital|Hip-Hop,Lo-Fi / Chill
 BL Metallic Ring.vital|House / Techno
-BL Music Box.vital|Trap / Rage,Hip-Hop,Lo-Fi / Chill
+BL Music Box.vital|Trap / Rage,Hip-Hop,Lo-Fi / Chill,Breakcore
 BL Rage Bell.vital|Trap / Rage
+BL Starlight Liquid Bell.vital|Ambient / Cinematic,DnB / Jungle
 BL Steel Drum.vital|House / Techno
 BL Tonka Chime.vital|Trap / Rage
-BL Toy Piano.vital|Hip-Hop,Lo-Fi / Chill
+BL Toy Piano.vital|Hip-Hop,Lo-Fi / Chill,Breakcore
 BL Tubular Chime.vital|Trap / Rage,Ambient / Cinematic
 BL Vibes Tremolo.vital|R&B / Soul,Lo-Fi / Chill
 BL Vibraphone Soft.vital|Hip-Hop,R&B / Soul,Lo-Fi / Chill
@@ -44,6 +49,7 @@ BR Brass Fanfare.vital|Pop
 BR Brass Section.vital|Hip-Hop
 BR Funk Brass Stab.vital|Hip-Hop
 BR Jump Brass.vital|Pop
+BR Jungle Brass Stab.vital|DnB / Jungle
 BR Muted Trumpet.vital|Hip-Hop,R&B / Soul
 BR Prophet Brass.vital|Synthwave / Retro
 BR Ragga Horn.vital|DnB / Jungle
@@ -56,21 +62,39 @@ BS 2-Step Organ Bass.vital|UK Garage
 BS 2-Step Sub.vital|UK Garage
 BS 808 Glide.vital|Trap / Rage,Hip-Hop
 BS Acid Line.vital|House / Techno
+BS Acid Rave Line.vital|House / Techno
+BS Acid Squelch 909.vital|House / Techno
+BS Afro House Log Bass.vital|House / Techno
+BS Amen Pressure Bass.vital|DnB / Jungle,Breakcore
 BS Bassline Bounce.vital|House / Techno,UK Garage
+BS Bassline Organ Growl.vital|UK Garage
+BS Bassline Talker.vital|UK Garage
 BS Bassline Wobble.vital|House / Techno,UK Garage
 BS Bit Bass.vital|House / Techno,Synthwave / Retro
+BS Bitcrushed Reese.vital|Breakcore
 BS Bounce Bass.vital|EDM
 BS Bouncing Jungle Sub.vital|DnB / Jungle
+BS Bouncy Garage Sub.vital|UK Garage
+BS Breakcore Reese.vital|DnB / Jungle,Breakcore
+BS Bumpy 4x4 Bass.vital|House / Techno,UK Garage
 BS Bumpy Organ Bass.vital|UK Garage
 BS CZ Resonance Bass.vital|House / Techno,Synthwave / Retro
 BS Classic Reese.vital|DnB / Jungle
 BS Clip 808.vital|Trap / Rage
+BS Cold Reese.vital|DnB / Jungle
+BS Crunch Neuro.vital|DnB / Jungle
 BS Dark Reese.vital|DnB / Jungle
 BS Deep House Organ Bass.vital|House / Techno,UK Garage
+BS Deep Sine Pluck Bass.vital|House / Techno
+BS Deep Space Reese.vital|DnB / Jungle
 BS Deep Sub Glide.vital|UK Garage
 BS Detuned Square Bass.vital|House / Techno,Pop
 BS Diode Bite.vital|EDM
+BS Disco Octave Bass.vital|House / Techno
 BS DnB Sine Sub.vital|DnB / Jungle
+BS Donk Bass.vital|House / Techno
+BS Downsampled Bass.vital|Breakcore
+BS Dread Sub.vital|DnB / Jungle
 BS Dub Jungle Sub.vital|DnB / Jungle
 BS Dub Organ Bass.vital|UK Garage
 BS Dub Wobble.vital|EDM
@@ -85,28 +109,44 @@ BS Formant Growler.vital|EDM
 BS Formant Wobble.vital|EDM,DnB / Jungle
 BS Formant Yoi Bass.vital|DnB / Jungle
 BS Funk Synth Bass.vital|R&B / Soul
+BS Garage Glide Sub.vital|UK Garage
 BS Garage Organ Bass.vital|House / Techno,UK Garage
+BS Garage Pluck Bass.vital|UK Garage
 BS Garage Sine Sub.vital|UK Garage
 BS Grimy Reese.vital|DnB / Jungle
 BS Grinder Bass.vital|DnB / Jungle
 BS Growl 808.vital|Trap / Rage
 BS Halftime Reese.vital|DnB / Jungle
 BS Halftime Sub.vital|DnB / Jungle
+BS Halftime Wub.vital|DnB / Jungle
 BS Hoover Wub.vital|DnB / Jungle
 BS House Pluck Bass.vital|House / Techno
+BS Hypno Acid.vital|House / Techno
+BS Jackin Bass.vital|House / Techno,UK Garage
+BS Jump Up Hoover Bass.vital|DnB / Jungle
 BS Jump Up Wub.vital|DnB / Jungle
 BS Jungle 808 Sub.vital|DnB / Jungle
+BS Jungle Boom Sub.vital|DnB / Jungle
 BS Late Night Organ Bass.vital|UK Garage
+BS Liquid Glide Sub.vital|DnB / Jungle
 BS Liquid Reese.vital|DnB / Jungle
 BS Liquid Sine Sub.vital|DnB / Jungle
 BS Liquid Sub.vital|Hip-Hop,R&B / Soul,Lo-Fi / Chill,DnB / Jungle
 BS M1 Organ Bass.vital|UK Garage
+BS Mangled FM Bass.vital|Breakcore
+BS Mechanical Neuro.vital|DnB / Jungle
 BS Metal Neuro.vital|DnB / Jungle
+BS Minimal Click Bass.vital|House / Techno
+BS Minimal Reese.vital|DnB / Jungle
 BS Moog Thump.vital|Hip-Hop,House / Techno,Synthwave / Retro
 BS Neo Soul Sub.vital|R&B / Soul
+BS Neuro Chainsaw.vital|DnB / Jungle
 BS Neuro Grind.vital|EDM,DnB / Jungle
 BS Neuro Growl.vital|DnB / Jungle
 BS Neuro Reese.vital|DnB / Jungle
+BS Neurofunk Squelch.vital|DnB / Jungle
+BS Niche Organ Bass.vital|House / Techno,UK Garage
+BS Niche Wobble.vital|UK Garage
 BS Phased Reese.vital|DnB / Jungle
 BS Pitch Drop Sub.vital|DnB / Jungle
 BS Plaits Thump.vital|House / Techno
@@ -114,17 +154,21 @@ BS Pluck Bass.vital|House / Techno,Pop
 BS Pressure Sub.vital|UK Garage
 BS Rage 808.vital|Trap / Rage
 BS Ragga Sub.vital|DnB / Jungle
+BS Reese Growl Hybrid.vital|DnB / Jungle
 BS Reese Jungle 95.vital|DnB / Jungle
 BS Reese Pressure.vital|EDM,DnB / Jungle
 BS Riddim Growl.vital|EDM
 BS Robot Neuro.vital|DnB / Jungle
+BS Roller Reese.vital|DnB / Jungle
 BS Rolling DnB Sub.vital|DnB / Jungle
 BS Rolling Jungle Sub.vital|DnB / Jungle
 BS Rolling Reese.vital|DnB / Jungle
 BS Rolling Sub.vital|UK Garage
+BS Rolling Tech Bass.vital|House / Techno
 BS Round Moog Bass.vital|R&B / Soul
 BS Rubber Sub.vital|Trap / Rage,Hip-Hop,Pop
 BS Saw Stack Bass.vital|EDM,Synthwave / Retro
+BS Sheffield Bassline.vital|UK Garage
 BS Shuffle Organ Bass.vital|UK Garage
 BS Skippy Organ Bass.vital|UK Garage
 BS Slap Synth Bass.vital|R&B / Soul
@@ -134,18 +178,27 @@ BS Smooth Sub.vital|R&B / Soul,Lo-Fi / Chill
 BS Snarl Reese.vital|DnB / Jungle
 BS Speed Garage Hoover.vital|UK Garage
 BS Speed Garage Reese.vital|House / Techno,UK Garage
+BS Speed Garage Wob.vital|UK Garage
+BS Square Acid.vital|House / Techno
 BS Square Wob Bass.vital|UK Garage
 BS Squelch 303.vital|House / Techno
+BS Steppers Sub.vital|DnB / Jungle
 BS Steppy Sub.vital|DnB / Jungle
+BS Stutter Sub.vital|Breakcore
 BS Sub Knock 808.vital|Trap / Rage
 BS Sub Pressure.vital|Trap / Rage,Hip-Hop
+BS Sunday Organ Bass.vital|UK Garage
+BS Swing Organ Bass.vital|UK Garage
 BS Sync Snarl.vital|EDM
 BS Talking Bass.vital|Hip-Hop,DnB / Jungle
 BS Talking Bassline.vital|UK Garage
 BS Talking Neuro.vital|DnB / Jungle
 BS Tearout Saw Bass.vital|DnB / Jungle
+BS Tech House Rumble.vital|House / Techno
 BS Tech Reese.vital|DnB / Jungle
+BS Vowel Neuro.vital|DnB / Jungle
 BS Warehouse Organ Bass.vital|UK Garage
+BS Warm 2-Step Sub.vital|UK Garage
 BS Warm Sub Thump.vital|UK Garage
 BS Wide Reese.vital|DnB / Jungle
 BS Wobble Classic.vital|EDM,DnB / Jungle
@@ -174,54 +227,82 @@ DY Underwater Dream.vital|Ambient / Cinematic
 DY Velvet Haze.vital|Ambient / Cinematic,Lo-Fi / Chill
 DY Weightless.vital|Ambient / Cinematic
 FX Alarm Siren.vital|Ambient / Cinematic
+FX Bit Rain FX.vital|Breakcore
+FX Breakcore Noise Riser.vital|Breakcore
 FX Breakdown Atmos.vital|Ambient / Cinematic,DnB / Jungle
+FX Dark Atmos Swell.vital|DnB / Jungle
 FX Dark Drone DnB.vital|DnB / Jungle
 FX Dark Drone.vital|House / Techno,Ambient / Cinematic
 FX Dial Up.vital|Synthwave / Retro
+FX Digital Meltdown.vital|Breakcore
 FX Downlifter.vital|EDM
 FX Dub Siren.vital|DnB / Jungle
-FX Glitch Machine.vital|EDM
+FX Garage Riser.vital|UK Garage
+FX Glitch Machine.vital|EDM,Breakcore
 FX Insect Swarm.vital|Ambient / Cinematic
 FX Laser Dub FX.vital|DnB / Jungle
-FX Laser Zap.vital|EDM,Synthwave / Retro
+FX Laser Zap.vital|EDM,Synthwave / Retro,Breakcore
 FX Radio Static.vital|House / Techno,Lo-Fi / Chill
+FX Rewind FX.vital|DnB / Jungle
 FX Riser Sweep.vital|EDM
 FX Robot Chatter.vital|House / Techno
+FX Soundboy Siren.vital|DnB / Jungle
 FX Space Bloom.vital|Ambient / Cinematic
 FX Space Drone.vital|Ambient / Cinematic
 FX Sub Drop FX.vital|DnB / Jungle
-FX Tape Stop.vital|EDM,Lo-Fi / Chill
+FX Tape Stop Dive.vital|Breakcore
+FX Tape Stop.vital|EDM,Lo-Fi / Chill,Breakcore
+FX Techno Rumble Drone.vital|House / Techno
 FX Tension Riser DnB.vital|DnB / Jungle
 FX Underwater Sonar.vital|Ambient / Cinematic
 FX White Noise Riser.vital|EDM
 FX Wind Tunnel.vital|Ambient / Cinematic
 KY 2-Step Keys.vital|UK Garage
+KY 90s House Piano.vital|House / Techno
 KY Analog Piano.vital|Hip-Hop,Lo-Fi / Chill
+KY Atmos Piano.vital|DnB / Jungle
+KY Bright Garage Piano.vital|UK Garage
 KY Celeste.vital|Ambient / Cinematic
+KY Chicago Organ Hit.vital|House / Techno
 KY Chord Memory.vital|House / Techno,UK Garage
 KY Clav Funk.vital|Hip-Hop
 KY Clavinet Pop.vital|Pop
 KY Club Rhodes.vital|House / Techno,UK Garage
+KY Crushed Organ Stab.vital|Breakcore
+KY Deep House Chords.vital|House / Techno,UK Garage
 KY Digi Piano 84.vital|Synthwave / Retro
 KY Digital Grand.vital|Pop
+KY Diva House Piano.vital|House / Techno
 KY Dream Rhodes.vital|R&B / Soul
 KY Dreamy Liquid Keys.vital|DnB / Jungle
 KY Dub Chord Delay.vital|UK Garage
 KY Dub Chord Jungle.vital|DnB / Jungle
+KY Dub Garage Chord.vital|UK Garage
+KY Dub Techno Chord.vital|House / Techno
 KY EP Tines.vital|R&B / Soul
+KY Garage Brass Stab.vital|House / Techno,UK Garage
 KY Garage Piano Stab.vital|UK Garage
+KY Garage Rhodes Stab.vital|R&B / Soul,UK Garage
 KY Glass Harp.vital|Ambient / Cinematic
 KY Glass Keys.vital|Pop
 KY Glass Organ.vital|Ambient / Cinematic
+KY Glitch Chord Chop.vital|Breakcore
 KY Gospel Organ.vital|R&B / Soul
 KY Hammer Dulcimer.vital|Ambient / Cinematic
 KY Harpsichord.vital|Ambient / Cinematic
 KY House Organ Stab.vital|House / Techno,UK Garage
+KY Jungle Organ Stab.vital|DnB / Jungle
 KY Juno Keys.vital|Pop,Synthwave / Retro
+KY Korg Organ Stab.vital|House / Techno
+KY Late Night Deep Chords.vital|House / Techno
+KY Lo-Fi Glitch Piano.vital|Lo-Fi / Chill,Breakcore
+KY Lo-Fi House Keys.vital|House / Techno,Lo-Fi / Chill
 KY Lo-Fi Keys.vital|Hip-Hop,Lo-Fi / Chill
 KY M1 Garage Piano.vital|House / Techno,UK Garage
 KY M1 House Piano.vital|House / Techno,UK Garage
 KY M1 Jungle Piano.vital|DnB / Jungle
+KY Minor 7 Garage Stab.vital|UK Garage
+KY Minor Ninth Stab.vital|House / Techno
 KY OP Keys.vital|Synthwave / Retro
 KY Organ Chord Stab.vital|House / Techno,UK Garage
 KY Organ Drawbars.vital|R&B / Soul
@@ -229,8 +310,11 @@ KY Phase Keys.vital|Synthwave / Retro
 KY Piano Air.vital|Pop
 KY Plastic Keys.vital|Pop
 KY Poly Synth Keys.vital|Pop,Synthwave / Retro
+KY Rave Piano Stab.vital|DnB / Jungle,Breakcore
 KY Rave Piano.vital|DnB / Jungle
+KY Shuffle Organ Stab.vital|UK Garage
 KY Shuffle Stab.vital|UK Garage
+KY Silky Garage Keys.vital|UK Garage
 KY Soft Stab Keys.vital|House / Techno
 KY Soulful DnB Piano.vital|DnB / Jungle
 KY Stab Chord.vital|House / Techno,UK Garage
@@ -242,60 +326,75 @@ KY Vamp Organ.vital|Trap / Rage,Hip-Hop
 KY Vector Keys.vital|Synthwave / Retro
 KY Velvet Garage Keys.vital|R&B / Soul,UK Garage
 KY Velvet Keys.vital|R&B / Soul
+KY Warehouse Chord Stab.vital|House / Techno
 KY Warm EP Pad Keys.vital|R&B / Soul
 KY Wurly Drive.vital|Hip-Hop,Lo-Fi / Chill
+KY Wurly Garage Keys.vital|UK Garage
+LD 8-Bit Square Arp.vital|Breakcore
 LD Acid Lead.vital|House / Techno
 LD Analog Brass Lead.vital|Synthwave / Retro
 LD Anthem Supersaw.vital|EDM
-LD Belgian Hoover.vital|DnB / Jungle
+LD Belgian Hoover.vital|DnB / Jungle,Breakcore
 LD Bend Garage Lead.vital|UK Garage
 LD Big Room Lead.vital|EDM
 LD Bright Saw Lead.vital|EDM,Pop
+LD Broken Toy Lead.vital|Breakcore
 LD Buchla Bounce.vital|House / Techno
-LD Chaos Screech.vital|Trap / Rage,EDM
+LD Chaos Screech.vital|Trap / Rage,EDM,Breakcore
 LD Chebyshev Whistle.vital|Lo-Fi / Chill
 LD Chip Arp.vital|Synthwave / Retro
 LD Chip Lead.vital|Synthwave / Retro
+LD Chiptune Lead.vital|Breakcore
 LD Clipped Saw Lead.vital|Trap / Rage
 LD Crystal Lead.vital|EDM
 LD Dancefloor Lead.vital|DnB / Jungle
+LD Dancefloor Supersaw.vital|DnB / Jungle
 LD Distorted Brass Lead.vital|Trap / Rage
 LD Distorted Saw Lead.vital|Trap / Rage
+LD Distorted Sine Wail.vital|Breakcore
 LD Dive Lead.vital|Trap / Rage
 LD Falsetto Whistle.vital|R&B / Soul
 LD Festival Supersaw.vital|EDM
 LD Flute Synth.vital|Trap / Rage,Lo-Fi / Chill
 LD Folded Lead.vital|House / Techno
 LD Formant Lead.vital|EDM
+LD French Filter Lead.vital|House / Techno
 LD Future Bass Saw.vital|EDM,Pop
 LD Fuzz Lead.vital|Trap / Rage
 LD Fuzz Synth Lead.vital|Trap / Rage
 LD G-Funk Lead.vital|Hip-Hop
+LD Garage Flute Lead.vital|UK Garage
 LD Garage Sine Lead.vital|UK Garage
 LD Garage Whistle Lead.vital|UK Garage
 LD Glide Pulse Lead.vital|R&B / Soul
 LD Glide Saw 80s.vital|Synthwave / Retro
-LD Glitch Crush Lead.vital|Trap / Rage
+LD Glitch Crush Lead.vital|Trap / Rage,Breakcore
+LD Glitch Stutter Lead.vital|Breakcore
 LD Hardstyle Screech.vital|EDM
 LD Hoover Lead.vital|EDM,Synthwave / Retro,DnB / Jungle
 LD Hyper Detune Lead.vital|Trap / Rage
 LD Hyper Glide Lead.vital|Trap / Rage
 LD Hyper Saw.vital|Trap / Rage
 LD Jungle Whistle.vital|DnB / Jungle
-LD Mentasm Hoover.vital|DnB / Jungle
+LD Mentasm Hoover.vital|DnB / Jungle,Breakcore
 LD Modulo Lead.vital|House / Techno
 LD Money Jingle Lead.vital|Trap / Rage,Hip-Hop
 LD Nasal Reed.vital|Lo-Fi / Chill
 LD OP Lead.vital|Synthwave / Retro
 LD Ocarina.vital|Trap / Rage,Lo-Fi / Chill
+LD Pitch Dive Lead.vital|Breakcore
 LD Pitch Snap Lead.vital|Trap / Rage
 LD Plaits Lead.vital|House / Techno
 LD Portamento Sine.vital|Trap / Rage,Hip-Hop
 LD Punk Fuzz Lead.vital|Trap / Rage
 LD Rage Anthem Lead.vital|Trap / Rage,EDM
 LD Rage Saw Lead.vital|Trap / Rage
-LD Rave Hoover.vital|DnB / Jungle
+LD Ragga Lead.vital|DnB / Jungle
+LD Rave Hoover Scream.vital|Breakcore
+LD Rave Hoover.vital|DnB / Jungle,Breakcore
+LD Rave Organ Lead.vital|House / Techno
 LD Screamer.vital|Trap / Rage,EDM
+LD Screaming FM Lead.vital|Breakcore
 LD Silk Lead.vital|R&B / Soul,Pop
 LD Siren Lead DnB.vital|DnB / Jungle
 LD Siren Wail.vital|Trap / Rage
@@ -305,6 +404,7 @@ LD Soft Sine Lead.vital|Hip-Hop,R&B / Soul,Lo-Fi / Chill
 LD Soft Square Lead.vital|R&B / Soul
 LD Square Hero.vital|Pop,Synthwave / Retro
 LD Square Rage Lead.vital|Trap / Rage
+LD Sweet Garage Lead.vital|UK Garage
 LD Sync Lead.vital|EDM
 LD Sync Scream.vital|EDM
 LD Talk Box Lead.vital|R&B / Soul
@@ -314,27 +414,37 @@ LD Vocal Synth Lead.vital|Pop
 LD Wah Lead.vital|House / Techno
 LD Wavy Saw Lead.vital|Trap / Rage,Hip-Hop
 LD Whistle Lead.vital|Hip-Hop,R&B / Soul
+PC Amen Snare Tone.vital|DnB / Jungle
+PC Bitcrush Kick.vital|Breakcore
 PC Clap Room.vital|Trap / Rage,Hip-Hop,EDM,House / Techno
 PC Closed Hat.vital|Trap / Rage,Hip-Hop,House / Techno
 PC Conga Tone.vital|Hip-Hop,Lo-Fi / Chill
 PC Cowbell 80s.vital|Hip-Hop,House / Techno,Synthwave / Retro
-PC Glitch Hit.vital|House / Techno
+PC Crushed Snare Tone.vital|Breakcore
+PC Distorted Kick Tone.vital|Breakcore
+PC Gabber Kick.vital|Breakcore
+PC Glitch Click Hit.vital|Breakcore
+PC Glitch Hit.vital|House / Techno,Breakcore
+PC Hardcore Thump.vital|Breakcore
 PC Kaoss Kit Hit.vital|House / Techno
+PC Metal Crash Hit.vital|Breakcore
 PC Metal Hit.vital|House / Techno
 PC Rim Click.vital|Trap / Rage,Hip-Hop,House / Techno,Lo-Fi / Chill
 PC Snare Crack.vital|Trap / Rage,Hip-Hop
+PC Speedcore Kick.vital|Breakcore
 PC Synth Kick.vital|Hip-Hop,EDM,House / Techno
 PC Synth Tom.vital|House / Techno,Synthwave / Retro
 PC Tabla Bend.vital|Ambient / Cinematic
 PC Tom Electro.vital|House / Techno,Synthwave / Retro
 PD 80s Poly Pad.vital|Synthwave / Retro
 PD Additive Choir.vital|Ambient / Cinematic
+PD Afro House Pad.vital|House / Techno
 PD Ambient Jungle Pad.vital|Ambient / Cinematic,DnB / Jungle
 PD Analog Strings Pad.vital|Synthwave / Retro
 PD Analog Warmth.vital|Synthwave / Retro
 PD Atmos DnB Pad.vital|Ambient / Cinematic,DnB / Jungle
 PD Atmospheric 94 Pad.vital|Ambient / Cinematic,DnB / Jungle
-PD Bitcrush Chords.vital|Trap / Rage
+PD Bitcrush Chords.vital|Trap / Rage,Breakcore
 PD Breakdown Pad.vital|EDM
 PD Breathing Pad.vital|R&B / Soul,Ambient / Cinematic
 PD Bright Poly Pad.vital|EDM,Pop
@@ -345,16 +455,22 @@ PD Choral Pad.vital|Trap / Rage
 PD Cloud Rage Chords.vital|Trap / Rage
 PD Coin Rain Chords.vital|Trap / Rage
 PD Comb Shimmer.vital|Ambient / Cinematic
+PD Cyber Angel Pad.vital|Ambient / Cinematic,Breakcore
 PD Dark Choir.vital|Trap / Rage,Ambient / Cinematic
 PD Dark Jungle Pad.vital|DnB / Jungle
 PD Dark Matter.vital|Trap / Rage,Ambient / Cinematic
 PD Dark Strings Pad.vital|Trap / Rage
+PD Deep House Pad.vital|House / Techno
 PD Desert Wind Pad.vital|Ambient / Cinematic
+PD Detroit Strings.vital|House / Techno
 PD Dusk Garage Pad.vital|UK Garage
+PD Dusk Liquid Pad.vital|Ambient / Cinematic,DnB / Jungle
 PD Ethereal Liquid Pad.vital|Ambient / Cinematic,DnB / Jungle
 PD Euphoric Pad.vital|EDM
 PD Evolving Spectra.vital|Ambient / Cinematic
 PD Filter Rise Pad.vital|EDM
+PD Filtered Disco Pad.vital|House / Techno
+PD Garage Dream Pad.vital|UK Garage
 PD Gated Hyper Saw.vital|Trap / Rage,EDM
 PD Ghost Strings.vital|Trap / Rage,Ambient / Cinematic
 PD Glacier.vital|Ambient / Cinematic
@@ -366,6 +482,7 @@ PD Harmonic Drift.vital|Ambient / Cinematic
 PD Haze Vox Pad.vital|Trap / Rage,Ambient / Cinematic
 PD Hyper Detune Chords.vital|Trap / Rage,EDM
 PD Ice Field.vital|Ambient / Cinematic
+PD Intelligent DnB Pad.vital|Ambient / Cinematic,DnB / Jungle
 PD Jungle Strings.vital|DnB / Jungle
 PD Late Club Pad.vital|UK Garage
 PD Liquid Pad.vital|DnB / Jungle
@@ -396,6 +513,8 @@ PD Soulful Garage Pad.vital|R&B / Soul,UK Garage
 PD Spectral Smear.vital|Ambient / Cinematic
 PD Sub Quake Chords.vital|Trap / Rage,Hip-Hop
 PD Sunrise Sweep.vital|Ambient / Cinematic
+PD Tape Warble Pad.vital|Lo-Fi / Chill,Breakcore
+PD Twilight 2-Step Pad.vital|UK Garage
 PD Vault Chords.vital|Trap / Rage
 PD Velvet Room Pad.vital|UK Garage
 PD Void Organ.vital|Trap / Rage,Ambient / Cinematic
@@ -403,7 +522,10 @@ PD Vowel Pad.vital|Ambient / Cinematic
 PD Warm Analog Pad.vital|Pop,Synthwave / Retro
 PD Warm Blanket.vital|R&B / Soul,Lo-Fi / Chill
 PD Warm Vocal Pad.vital|R&B / Soul
+PL Afro Marimba Pluck.vital|House / Techno
+PL Amen Era Rave Stab.vital|DnB / Jungle,Breakcore
 PL Bell Pluck.vital|Pop
+PL Breakcore Rave Stab.vital|DnB / Jungle,Breakcore
 PL Bright Saw Pluck.vital|EDM
 PL Bubble Pluck.vital|House / Techno
 PL Chime Pluck.vital|Pop
@@ -421,31 +543,38 @@ PL Future Pluck.vital|EDM
 PL Glass Pluck.vital|Pop
 PL Glassy Garage Pluck.vital|UK Garage
 PL Guitar Pick.vital|Hip-Hop,Lo-Fi / Chill
-PL Hardcore Stab.vital|DnB / Jungle
+PL Hardcore Stab.vital|DnB / Jungle,Breakcore
 PL Harp Glint.vital|Trap / Rage,Lo-Fi / Chill
 PL Hoover Stab.vital|DnB / Jungle
+PL Hyper Chord Stab.vital|Breakcore
 PL Hyper Pluck.vital|Trap / Rage
 PL Island Pluck.vital|EDM,Pop
 PL Jump Up Stab.vital|DnB / Jungle
 PL Kalimba Drop.vital|Trap / Rage,Hip-Hop,Lo-Fi / Chill
 PL Koto Pluck.vital|Trap / Rage,Ambient / Cinematic
+PL Liquid Harp.vital|DnB / Jungle
 PL Liquid Pluck.vital|DnB / Jungle
 PL Lush Pluck.vital|EDM,Pop
 PL Mallet Pluck.vital|Pop
 PL Marimba Pluck.vital|Pop
+PL Mashup Orchestra Hit.vital|Breakcore
+PL Minimal Bleep.vital|House / Techno
 PL Muted Guitar.vital|Hip-Hop,Lo-Fi / Chill
+PL Neuro Stab Hit.vital|DnB / Jungle,Breakcore
 PL Neuro Stab.vital|DnB / Jungle
 PL Nylon Pluck.vital|Hip-Hop,Lo-Fi / Chill
-PL Orchestra Rave Hit.vital|DnB / Jungle
+PL Orchestra Rave Hit.vital|DnB / Jungle,Breakcore
 PL Overdrive Stab.vital|Trap / Rage
+PL Peak Time Stab.vital|House / Techno
 PL Pizz Pluck.vital|Hip-Hop
 PL Pizzicato Strings.vital|Trap / Rage
 PL Pluck Arp Glass.vital|EDM
+PL Progressive House Pluck.vital|House / Techno
 PL Progressive Pluck.vital|EDM
 PL Punch Saw Pluck.vital|Trap / Rage,EDM
 PL Rage Chord Pluck.vital|Trap / Rage
 PL Rage Pluck.vital|Trap / Rage
-PL Rave Stab 92.vital|DnB / Jungle
+PL Rave Stab 92.vital|DnB / Jungle,Breakcore
 PL Rave Stab DnB.vital|DnB / Jungle
 PL Rubber Pluck.vital|House / Techno
 PL Shamisen.vital|Ambient / Cinematic
@@ -455,6 +584,7 @@ PL Snap Pluck.vital|Trap / Rage
 PL String Pluck.vital|Pop
 PL Sync Pluck.vital|EDM
 PL Synth Harp.vital|Trap / Rage
+PL Techno Ping.vital|House / Techno
 PL Tropical Pluck.vital|EDM,Pop
 PL Ukulele.vital|Pop
 PL Water Drop.vital|Pop,Lo-Fi / Chill
@@ -462,6 +592,7 @@ PL Zither.vital|Ambient / Cinematic
 RH Jazz Jungle Rhodes.vital|DnB / Jungle
 RH Late Night Rhodes.vital|R&B / Soul,Lo-Fi / Chill
 RH Liquid Rhodes.vital|R&B / Soul,DnB / Jungle
+RH Liquid Soul Keys.vital|R&B / Soul,DnB / Jungle
 RH Rhodes Bell Mix.vital|R&B / Soul
 RH Rhodes Bell Tines.vital|R&B / Soul
 RH Rhodes Bright Bark.vital|R&B / Soul
@@ -492,6 +623,8 @@ ST Ensemble 78.vital|Synthwave / Retro
 ST Glass Strings.vital|Ambient / Cinematic
 ST Liquid Strings.vital|DnB / Jungle
 ST Low Strings.vital|Trap / Rage,Ambient / Cinematic
+ST Rainy Strings.vital|DnB / Jungle
+ST Sad Breakcore Strings.vital|Breakcore
 ST Solina Dream.vital|Synthwave / Retro
 ST Spiccato.vital|Pop
 ST String Ensemble.vital|Hip-Hop,Pop
@@ -499,19 +632,26 @@ ST Tremolo Strings.vital|Ambient / Cinematic
 ST Viola Warm.vital|Ambient / Cinematic
 ST Violin Solo.vital|Hip-Hop,Ambient / Cinematic
 VX Aah Choir.vital|Trap / Rage,Pop
+VX Ah Chop.vital|UK Garage
+VX Breathy Vox Stab.vital|UK Garage
 VX Choir Swell.vital|R&B / Soul,Ambient / Cinematic
 VX Diva Chop.vital|UK Garage
 VX Eeh Choir.vital|House / Techno
 VX Formant Chop.vital|UK Garage
 VX Formant Sweep Voice.vital|Ambient / Cinematic
+VX Garage Vowel Chop.vital|UK Garage
 VX Garage Vox Lead.vital|UK Garage
 VX Ghost Vowels.vital|Trap / Rage,Ambient / Cinematic
+VX House Vox Chop.vital|House / Techno,UK Garage
+VX Liquid Choir.vital|DnB / Jungle
 VX Monk Chant.vital|Trap / Rage,Ambient / Cinematic
 VX Ooh Choir.vital|Hip-Hop,R&B / Soul,Pop
 VX Ooh Chop.vital|UK Garage
+VX Pitched Diva Chop.vital|UK Garage
 VX Pitched Vox Stab.vital|UK Garage
 VX Robot Voice.vital|House / Techno,Synthwave / Retro
 VX Siren Voice.vital|Ambient / Cinematic
+VX Soulful House Vox.vital|R&B / Soul,House / Techno
 VX Talk Box.vital|Hip-Hop,R&B / Soul
 VX Vocoder Lead.vital|Hip-Hop,EDM,Synthwave / Retro
 VX Vowel Pluck.vital|EDM,Pop
