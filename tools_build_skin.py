@@ -32,19 +32,30 @@ PI = {p["name"]: p["index"] for p in PARAMS}
 NUM_LIST_ROWS = 12
 BROWSER_OPEN = "IndexedEnabling/1/2/Parameter %d" % PI["Browser"]   # visible while the browser is open
 LIVE_ON = "IndexedEnabling/1/2/Parameter %d" % PI["Live View"]   # visible while Live View is On
+def wav_on(osc):   # 1.5: OSC osc plays one of your own WAVs
+    return "IndexedEnabling/1/2/Parameter %d" % PI[f"Osc{osc} WAV"]
+BARS_ON = "IndexedEnabling/1/2/Parameter %d" % PI["WAV Bars"]   # 1.5: WAV Bars (experimental) is On
 TOUCH_DRAG = "IndexedEnabling/0/2/Parameter %d" % PI["List Touch"]   # list drag rows, while List Touch = Drag
 TOUCH_TAP = "IndexedEnabling/1/2/Parameter %d" % PI["List Touch"]    # plain button rows, while List Touch = Tap
+BIG_OFF = "IndexedEnabling/0/2/Parameter %d" % PI["Big UI"]   # 1.5: the normal page controls, while BIG is off
+BIG_ON = "IndexedEnabling/1/2/Parameter %d" % PI["Big UI"]    # 1.5: the BIG layout, while BIG is on
+BIG_TABS = 5
+def big_tab(t):
+    return "IndexedEnabling/%d/%d/Parameter %d" % (t, BIG_TABS, PI["Big Tab"])
 PANEL_ARP, PANEL_GRAIN, PANEL_MOD1, PANEL_MOD2, PANEL_LFO, PANEL_GEN = 1, 2, 3, 4, 5, 6
 PANEL_TABLES1 = 7   # 7, 8, 9: the big wavetable menu for OSC 1, 2, 3
 PANEL_GENRES = 10   # the GENRE menu
-NUM_PANELS = 11
+PANEL_FILES1 = 11   # 11, 12, 13: the SD card browser for OSC 1, 2, 3 (1.5)
+NUM_PANELS = 14
+FILE_ROWS = 8       # kFileRows in Warpline.cpp
+WAVE_BARS = 32      # kWaveBars in Warpline.cpp (1.5, experimental)
 GENRES = ["All", "Trap / Rage", "Hip-Hop", "R&B / Soul", "EDM", "House / Techno", "Pop", "Synthwave / Retro",
-          "Ambient / Cinematic", "Lo-Fi / Chill", "UK Garage", "DnB / Jungle"]
+          "Ambient / Cinematic", "Lo-Fi / Chill", "UK Garage", "DnB / Jungle", "Breakcore"]
 GENRE_HINTS = ["every patch", "808s, dark bells, rage leads", "keys, subs, soul samples", "Rhodes, smooth leads, pads",
                "supersaws, drops, plucks", "acid, organ bass, stabs", "bright keys, plucks, pads", "80s polys, arps, brass",
                "pads, strings, textures", "dusty keys, soft tones",
-               "organ bass, 2-step stabs, vox chops", "reese, neuro, liquid, 90s rave"]
-GENRE_ACC = ["mint", "violet", "amber", "pink", "teal", "blue", "coral", "pink", "blue", "amber", "teal", "coral"]
+               "organ bass, 2-step stabs, vox chops", "reese, neuro, liquid, 90s rave", "gabber kicks, crushed leads, glitch"]
+GENRE_ACC = ["mint", "violet", "amber", "pink", "teal", "blue", "coral", "pink", "blue", "amber", "teal", "coral", "violet"]
 # 1.2 wavetable picker: the display art per Osc Table value (0 = Patch keeps the column's own picture)
 TABLE_KINDS = [None, "shapes", "sine", "tri", "sawpure", "square", "pwm", "harm", "formant", "sync"]
 TABLE_NAMES = ["Patch", "Basic Shapes", "Sine", "Triangle", "Saw", "Square", "PWM", "Harmonics", "Formant", "Sync"]
@@ -131,12 +142,16 @@ def save(img, name):
     return name
 
 
+KNOB_FRAMES = 64   # 1.5: was 127. MPC copies every knob strip into RAM on each skin load and never frees it (NOTES), and
+                   # 64 steps of 4.2 degrees still read as smooth on the screen; this halves that cost.
+
+
 def knob_strip(size, acc, bipolar):
-    """The mockup's knob: dark track, coloured value arc, flat cap, white pointer. 127 frames."""
+    """The mockup's knob: dark track, coloured value arc, flat cap, white pointer. KNOB_FRAMES frames."""
     name = f"knob{size}_{acc}_{'bi' if bipolar else 'uni'}.png"
     if name in ASSETS:
         return name
-    S = 3; s = size * S; frames = 127
+    S = 3; s = size * S; frames = KNOB_FRAMES
     col = ACC[acc]
     c = s / 2; rt = s * 26 / 64; tw = int(s * 5 / 64)
     rc = s * 17 / 64
@@ -214,8 +229,11 @@ def table_box(p, n, rect, acc):
     """OSC n's table name; a tap opens the big TABLES menu (Panel = PANEL_TABLES1 + n - 1) instead of the small list."""
     x0, y0, x1, y1 = rect
     p.tagbox(rect)
-    p.add(comp_box(x1 - x0, y1 - y0, acc, False, 12.0, TEXT), f"Osc{n} Table", f"{x0} {y0} {x1 - x0} {y1 - y0}", focusable=False)
+    # 1.5: the name comes from Osc<n> Table Name (MPC reads a choice's names from the skin only at startup, so a WAV
+    # picked from the SD card would show "WAV n" until a restart).
+    p.add(comp_box(x1 - x0, y1 - y0, acc, False, 12.0, TEXT, show_value=False), f"Osc{n} Table", f"{x0} {y0} {x1 - x0} {y1 - y0}", focusable=False)
     w, h = x1 - x0, y1 - y0
+    p.value_label(f"Osc{n} Table Name", f"{x0 + 4} {y0} {w - 8} {h}", argb(TEXT), 12.0)
     p.add(comp_button(clear_img(w, h), clear_img(w, h), PANEL_TABLES1 + n - 1, NUM_PANELS, w, h), "Panel",
           f"{x0} {y0} {w} {h}", focusable=False)
     p.slot(f"Osc{n} Table", None)
@@ -269,10 +287,10 @@ def genre_tile_img(w, h, on, g):
 def genres_panel(p):
     """The GENRE menu: ten big tiles on Genre (All + 9). A pick filters every list and the arrows, then the menu closes."""
     inv, y0 = panel_shell(p, PANEL_GENRES, "GENRE", "mint", "TAP ONE TO SHOW ONLY THOSE PATCHES")
-    tw, th, gap = 292, 148, 12   # 4 x 3 since 1.3 (12 tiles)
-    x_start = (W - (4 * tw + 3 * gap)) // 2
+    tw, th, gap = 238, 148, 12   # 5 x 3 since 1.5 (13 tiles; 4 x 3 in 1.3-1.4)
+    x_start = (W - (5 * tw + 4 * gap)) // 2
     for g in range(len(GENRES)):
-        x = x_start + (g % 4) * (tw + gap); y = y0 + 62 + (g // 4) * (th + gap)
+        x = x_start + (g % 5) * (tw + gap); y = y0 + 62 + (g // 5) * (th + gap)
         p.add(comp_button(genre_tile_img(tw, th, True, g), genre_tile_img(tw, th, False, g), g, len(GENRES), tw, th),
               "Genre", f"{x} {y} {tw} {th}", focusable=False, inv=inv)
 
@@ -290,7 +308,7 @@ def tables_panel(p):
     """The big wavetable menu, one per oscillator: ten tiles, tap one to pick it (the plugin then closes the menu)."""
     for o in range(3):
         n = o + 1; acc = OSC_ACC[o]
-        inv, y0 = panel_shell(p, PANEL_TABLES1 + o, f"OSC {n} WAVETABLE", acc, "TAP A TABLE TO USE IT")
+        inv, y0 = panel_shell(p, PANEL_TABLES1 + o, f"OSC {n} WAVETABLE", acc, "TAP ONE")
         tw, th, gap = 232, 230, 13
         x_start = (W - (5 * tw + 4 * gap)) // 2
         for t in range(NUM_TABLES):
@@ -298,11 +316,97 @@ def tables_panel(p):
             p.add(comp_button(table_tile_img(tw, th, acc, True, t), table_tile_img(tw, th, acc, False, t), t, NUM_TABLE_CHOICES, tw, th),
                   f"Osc{n} Table", f"{x} {y} {tw} {th}", focusable=False, inv=inv)
         # 1.4: your own WAVs (<drive>/Warpline/Wavetables): previous / next, and the picked table's name.
-        bx = 520
+        # 1.5: narrower, to make room for SD CARD, which opens the browser for any WAV on the card.
+        bx = 410
         p.add(comp_arrow(True, 44, 38), f"Osc{n} WAV Prev", f"{bx} {y0 + 12} 44 38", focusable=False, inv=inv)
-        p.image_inv(wav_box_img(470, 38, acc), f"{bx + 50} {y0 + 12} 470 38", inv)
-        p.value_label(f"Osc{n} Table", f"{bx + 176} {y0 + 12} 336 38", argb(TEXT), 16.0, "left verticallyCentred", inv=inv, style="Bold")
-        p.add(comp_arrow(False, 44, 38), f"Osc{n} WAV Next", f"{bx + 526} {y0 + 12} 44 38", focusable=False, inv=inv)
+        p.image_inv(wav_box_img(360, 38, acc), f"{bx + 50} {y0 + 12} 360 38", inv)
+        p.value_label(f"Osc{n} Table Name", f"{bx + 172} {y0 + 12} 232 38", argb(TEXT), 16.0, "left verticallyCentred", inv=inv, style="Bold")
+        p.add(comp_arrow(False, 44, 38), f"Osc{n} WAV Next", f"{bx + 416} {y0 + 12} 44 38", focusable=False, inv=inv)
+        sd = pill_img(230, 38, acc, True, "BROWSE SD CARD")
+        p.add(comp_button(sd, sd, PANEL_FILES1 + o, NUM_PANELS, 230, 38), "Panel", f"{bx + 476} {y0 + 12} 230 38", focusable=False, inv=inv)
+
+
+def files_panel(p):
+    """1.5: the SD card browser, one per oscillator (Panel = PANEL_FILES1 + o). Folders first, then WAVs; a tap on a
+    folder opens it, a tap on a WAV loads it into that oscillator as a wavetable (the menu stays open to try others).
+    The rows' text, the folder and the info line come from the plugin (File Row N, File Path, File Info)."""
+    for o in range(3):
+        n = o + 1; acc = OSC_ACC[o]
+        inv, y0 = panel_shell(p, PANEL_FILES1 + o, f"OSC {n}  SD CARD", acc, "TAP A WAV TO LOAD IT")
+        # WAV BARS (experimental): draw your WAV's real shape in the oscillator display
+        p.image_inv(bars_label_img(acc), f"470 {y0 + 12} 110 38", inv)
+        key, sw, sh = comp_seg(["OFF", "ON"], 62, 38, 6, acc)
+        p.add(key, "WAV Bars", f"584 {y0 + 12} {sw} {sh}", focusable=False, inv=inv)
+        # header: what OSC n plays now
+        p.image_inv(now_box_img(330, 38, acc), f"{W - 512} {y0 + 12} 330 38", inv)
+        p.value_label(f"Osc{n} Table Name", f"{W - 450} {y0 + 12} 262 38", argb(TEXT), 15.0, "left verticallyCentred", inv=inv, style="Bold")
+        # folder bar: BACK, the folder, the info line
+        y = y0 + 64
+        back = pill_img(130, 48, acc, True, "BACK")
+        p.add(comp_button(back, back, 1, 1, 130, 48), "File Up", f"32 {y} 130 48", focusable=False, inv=inv)
+        p.image_inv(path_bar_img(W - 64 - 146, 48, acc), f"178 {y} {W - 64 - 146} 48", inv)
+        p.value_label("File Path", f"196 {y} 640 48", argb(ACC[acc]), 19.0, "left verticallyCentred", inv=inv, style="Bold")
+        p.value_label("File Info", f"840 {y} {W - 32 - 18 - 840} 48", argb(MUTED), 14.0, "right verticallyCentred", inv=inv)
+        # rows, and PREV / NEXT page on the right
+        ry0, row_h = y + 62, 50
+        rw = W - 64 - 132
+        for r in range(FILE_ROWS):
+            ry = ry0 + r * row_h
+            p.entries.append(G.entry(f"file outline {o} {r}", "Image", G.obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", row_outline_img(rw, row_h - 8))),
+                                     f"32 {ry + 4} {rw} {row_h - 8}", "No", "Hide", "Always", invalidating=inv))
+            p.add(comp_row(rw, row_h - 8, argb(TEXT), 19.0), "File Row %d" % (r + 1), f"32 {ry + 4} {rw} {row_h - 8}", focusable=False, inv=inv)
+        ph = (FILE_ROWS * row_h - 12) // 2
+        up = page_btn_img(116, ph, acc, True); dn = page_btn_img(116, ph, acc, False)
+        p.add(comp_button(up, up, 1, 1, 116, ph), "File Page Up", f"{W - 32 - 116} {ry0 + 4} 116 {ph}", focusable=False, inv=inv)
+        p.add(comp_button(dn, dn, 1, 1, 116, ph), "File Page Down", f"{W - 32 - 116} {ry0 + 4 + ph + 4} 116 {ph}", focusable=False, inv=inv)
+
+
+def page_btn_img(w, h, acc, up):
+    """1.5: the SD card browser's tall PREV / NEXT page buttons: a chevron and a small word."""
+    name = f"pagebtn_{w}x{h}_{acc}_{'up' if up else 'down'}.png"
+    if name in ASSETS:
+        return name
+    S = 3; col = ACC[acc]
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((S, S, w * S - S, h * S - S), 14 * S, fill=(21, 24, 28, 255), outline=col + (255,), width=2 * S)
+    cx, cy, a = w * S / 2, h * S / 2 - 14 * S, 18 * S
+    pts = [(cx - a, cy + a / 2), (cx, cy - a / 2), (cx + a, cy + a / 2)] if up else [(cx - a, cy - a / 2), (cx, cy + a / 2), (cx + a, cy - a / 2)]
+    d.line(pts, fill=col + (255,), width=5 * S, joint="curve")
+    spaced(d, (cx, cy + 26 * S), "PREV" if up else "NEXT", font(15 * S, "Bold"), col, spacing=2 * S, anchor="c")
+    return save(im.resize((w, h), Image.LANCZOS), name)
+
+
+def bars_label_img(acc):
+    name = f"barslabel_{acc}.png"
+    if name in ASSETS:
+        return name
+    im = Image.new("RGBA", (110, 38), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    spaced(d, (4, 8), "WAV BARS", font(11, "SemiBold"), LABEL, spacing=1.5)
+    spaced(d, (4, 23), "EXPERIMENT", font(9, "Medium"), MUTED, spacing=1.2)
+    return save(im, name)
+
+
+def now_box_img(w, h, acc):
+    """1.5: the NOW PLAYING strip in an SD card browser's header."""
+    name = f"nowbox_{w}x{h}_{acc}.png"
+    if name in ASSETS:
+        return name
+    S = 3
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((S, S, w * S - S, h * S - S), 10 * S, fill=(19, 22, 26, 255), outline=ACC[acc] + (255,), width=S)
+    spaced(d, (14 * S, h * S / 2 - 7 * S), "NOW", font(11 * S, "SemiBold"), ACC[acc], spacing=2 * S)
+    return save(im.resize((w, h), Image.LANCZOS), name)
+
+
+def path_bar_img(w, h, acc):
+    """1.5: the folder bar behind File Path and File Info."""
+    name = f"pathbar_{w}x{h}_{acc}.png"
+    if name in ASSETS:
+        return name
+    S = 2
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((S, S, w * S - S, h * S - S), 12 * S, fill=(19, 22, 26, 255), outline=(46, 52, 61, 255), width=S)
+    return save(im.resize((w, h), Image.LANCZOS), name)
 
 
 def wav_box_img(w, h, acc):
@@ -375,9 +479,50 @@ def wave_value(kind, k, t):
         return 0.85 * (1 - 2 * ph)
     if kind == "saw":
         return (1 - k) * math.sin(2 * math.pi * t) + k * (1 - 2 * t)
+    if kind == "wav":   # 1.5: the picture for your own WAVs: an uneven, sample-like wave that changes along the table
+        return 0.8 * (0.55 * _m.sin(2 * _m.pi * t) + 0.3 * _m.sin(2 * _m.pi * (3 + 2 * k) * t + 1.3 * k)
+                      + 0.2 * _m.sin(2 * _m.pi * (7 + 5 * k) * t + 0.4) * (1 - t) + 0.12 * _m.sin(2 * _m.pi * 17 * t) * k)
     if kind == "vox":
         return math.sin(2 * math.pi * t) * (0.55 + 0.45 * math.sin(2 * math.pi * t * (2 + k * 6)))
     return math.sin(2 * math.pi * t + k * 1.6 * math.sin(2 * math.pi * t))
+
+
+def bar_strip(w, h, acc, frames=33):
+    """1.5 (experimental): one bar of WAV Bars: frame i draws from the middle line to height i / (frames - 1)."""
+    name = f"bar_{w}x{h}_{acc}.png"
+    if name in ASSETS:
+        return name
+    col = ACC[acc]
+    strip = Image.new("RGBA", (w, h * frames), (0, 0, 0, 0))
+    for i in range(frames):
+        v = i / (frames - 1)
+        fr = Image.new("RGBA", (w, h), (0, 0, 0, 0)); d = ImageDraw.Draw(fr)
+        mid = h / 2; y = (1 - v) * (h - 4) + 2
+        top, bot = sorted((mid, y))
+        d.rectangle((0, top, w - 1, max(top + 1, bot)), fill=col + (230,))
+        strip.paste(fr, (0, i * h))
+    return save(strip, name)
+
+
+def wave_bars(p, osc, rect, acc, gate=None):
+    """1.5 (experimental): the WAV's shape as WAVE_BARS bars (OscN Bar 1-32), over a dark cover, while WAV Bars is On."""
+    x0, y0, x1, y1 = rect
+    inv = (gate or []) + [wav_on(osc), BARS_ON]
+    cover = f"barcover_{x1 - x0 - 6}x{y1 - y0 - 6}.png"
+    if cover not in ASSETS:
+        im = Image.new("RGBA", (x1 - x0 - 6, y1 - y0 - 6), WELL + (255,)); d = ImageDraw.Draw(im)
+        d.line((0, im.size[1] // 2, im.size[0], im.size[1] // 2), fill=GRID + (255,), width=1)
+        spaced(d, (8, 6), "YOUR WAV", font(10, "Bold"), ACC[acc], spacing=2)
+        save(im, cover)
+    p.image_inv(cover, f"{x0 + 3} {y0 + 3} {x1 - x0 - 6} {y1 - y0 - 6}", inv)
+    pad = 10
+    bw_total = (x1 - x0 - 2 * pad) / WAVE_BARS
+    bw = max(2, int(bw_total) - 2)
+    bh = y1 - y0 - 28
+    img = bar_strip(bw, bh, acc)
+    for b in range(WAVE_BARS):
+        bx = int(x0 + pad + b * bw_total)
+        p.strip(img, f"{bx} {y0 + 20} {bw} {bh}", 33, f"Osc{osc} Bar {b + 1}", inv=inv)
 
 
 def wt_strip(kind, acc, frames=48):
@@ -404,6 +549,8 @@ def wt_strip(kind, acc, frames=48):
         ImageDraw.Draw(fill).polygon(pts + [(pts[-1][0], base), (pts[0][0], base)], fill=col + (34,))
         fr.alpha_composite(fill)
         glow_line(fr, pts, col, width=int(2.2 * S), glow=4 * S)
+        if kind == "wav":   # 1.5: say whose table it is
+            spaced(ImageDraw.Draw(fr), (8 * S, 6 * S), "YOUR WAV", font(10 * S, "Bold"), col, spacing=2 * S)
         strip.paste(fr.resize((WT_W, WT_H), Image.LANCZOS), (0, n * WT_H))
     return save(strip, name)
 
@@ -453,7 +600,7 @@ def filter_strip(fam, acc, frames=48):
 
 # ---------- static effect icons for the FX page wells
 def fx_icon(kind, acc, w=279, h=110):
-    name = f"fx_{kind}_{acc}.png"
+    name = f"fx_{kind}_{acc}.png" if (w, h) == (279, 110) else f"fx_{kind}_{acc}_{w}x{h}.png"
     if name in ASSETS:
         return name
     S = 2; W_, H_ = w * S, h * S
@@ -529,14 +676,17 @@ def slider_bar(w, h):
 
 
 KNOB_W = 72          # component width; the knob image is centred in it
-def comp_knob(size, acc, bi):
-    W_ = max(KNOB_W, size + 16); H_ = size + 34
-    key = f"knob{size}_{acc}_{'bi' if bi else 'uni'}"
+def comp_knob(size, acc, bi, vsize=15.0, vy=None):
+    """vsize / vy: the value text's height and top (1.5 BIG knobs use bigger text, lower down)."""
+    vy = size + 16 if vy is None else vy
+    vh = int(vsize + 3)
+    W_ = max(KNOB_W, size + 16); H_ = vy + vh
+    key = f"knob{size}_{acc}_{'bi' if bi else 'uni'}" + ("" if vsize == 15.0 else f"_v{int(vsize)}")
     if key not in DEFS:
         img = knob_strip(size, acc, bi)
         kid = [focus(acc, W_, H_),
-               G.entry("knob", "Knob", G.knob_filmstrip_data(img, 127), f"{(W_ - size) // 2} 0 {size} {size}", "No", "Show", "Always"),
-               G.entry("value", "Label", lbl("Value", argb(TEXT), 15.0), f"0 {size + 16} {W_} 18", "No", "Show", "Always")]
+               G.entry("knob", "Knob", G.knob_filmstrip_data(img, KNOB_FRAMES), f"{(W_ - size) // 2} 0 {size} {size}", "No", "Show", "Always"),
+               G.entry("value", "Label", lbl("Value", argb(TEXT), vsize), f"0 {vy} {W_} {vh}", "No", "Show", "Always")]
         DEFS[key] = G.component_definition(G.control_actions("knob overlay bipolar" if bi else "knob overlay"), kid, "00000000")
     return key, W_, H_
 
@@ -804,7 +954,7 @@ def browser_overlay(p):
     p.add(comp_button(clear_img(bw, bh), clear_img(bw, bh), 1, 2, bw, bh), "Browser", f"0 {y0} {bw} {bh}", focusable=False, inv=inv)
     p.entries.append(G.entry("browser bg", "Image", G.obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", name)),
                              f"0 {y0} {bw} {bh}", "No", "Hide", "Always", invalidating=inv))
-    p.add(comp_button(pill_img(150, 40, "mint", True, "CLOSE"), pill_img(150, 40, "mint", False, "CLOSE"), 0, 2, 150, 40),
+    p.add(comp_button(close_img(150, 40), close_img(150, 40), 0, 2, 150, 40),
           "Browser", f"{W - 182} {y0 + 14} 150 40", focusable=False, inv=inv)
     # GENRE: opens the genre menu (it draws over the browser)
     picker_box(p, "Genre", PANEL_GENRES, (W - 486, y0 + 14, W - 196, y0 + 54), "mint", 16.0, ACC["mint"], inv=inv)
@@ -852,6 +1002,56 @@ def header_chip(p, x, y, w, h, label, info, on, acc, panel):
         d.ellipse((x + 13, y + 12, x + 21, y + 20), fill=tuple(int(c * 0.8) for c in ACC[acc]))
     p.value_label(info, f"{x + 30} {y + 21} {w - 52} 20", argb(ACC[acc]), 14.0, "left verticallyCentred")
     p.add(comp_button(clear_img(w, h), clear_img(w, h), panel, NUM_PANELS, w, h), "Panel", f"{x} {y} {w} {h}", focusable=False)
+    # 1.5: tap the chip again to close its panel. While one of its panels is open, a lit chip outline with an X sits
+    # on top and sets Panel = Closed (the top visible button takes the touch, NOTES "Pop-up picker prototype").
+    img = chip_open_img(w, h)
+    for k in CHIP_PANELS.get(panel, (panel,)):
+        p.add(comp_button(img, img, 0, NUM_PANELS, w, h), "Panel", f"{x} {y} {w} {h}", focusable=False, inv=[panel_on(k)])
+
+
+CLOSE_RED = (255, 77, 77)
+
+
+def close_x(d, cx, cy, r, S, fill=CLOSE_RED, ink=(255, 255, 255)):
+    """A red disc with a white X (the mark every close control shares)."""
+    d.ellipse((cx - r, cy - r, cx + r, cy + r), fill=fill + (255,))
+    a = r * 0.45
+    d.line((cx - a, cy - a, cx + a, cy + a), fill=ink + (255,), width=int(2.2 * S))
+    d.line((cx - a, cy + a, cx + a, cy - a), fill=ink + (255,), width=int(2.2 * S))
+
+
+def close_img(w, h):
+    """CLOSE for panels and the browser: dark pill, red outline with a glow, red X and white text."""
+    name = f"close_{w}x{h}.png"
+    if name in ASSETS:
+        return name
+    S = 3; r = h // 2
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    g = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(g).rounded_rectangle((3 * S, 3 * S, w * S - 3 * S, h * S - 3 * S), r * S, outline=CLOSE_RED + (170,), width=4 * S)
+    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(2 * S)))
+    d.rounded_rectangle((2 * S, 2 * S, w * S - 2 * S, h * S - 2 * S), r * S, fill=(40, 18, 20, 255), outline=CLOSE_RED + (255,), width=int(2.5 * S))
+    xr = (h * 0.30) * S; cx = 2 * S + r * S
+    close_x(d, cx, h * S / 2, xr, S)
+    d.text(((w * S + cx + xr) / 2, h * S / 2), "CLOSE", font=font(int(h * 0.42 * S), "Bold"), fill=(255, 255, 255, 255), anchor="mm")
+    return save(im.resize((w, h), Image.LANCZOS), name)
+
+
+def chip_open_img(w, h):
+    """Drawn over a header chip while its panel is open: a red outline, and a red X where the chevron was."""
+    name = f"chipopen_{w}x{h}.png"
+    if name in ASSETS:
+        return name
+    S = 3
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    g = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(g).rounded_rectangle((2 * S, 2 * S, w * S - 2 * S, h * S - 2 * S), 12 * S, outline=CLOSE_RED + (150,), width=3 * S)
+    im.alpha_composite(g.filter(ImageFilter.GaussianBlur(1.5 * S)))
+    d.rounded_rectangle((S, S, w * S - S, h * S - S), 12 * S, outline=CLOSE_RED + (255,), width=2 * S)
+    cx, cy, r = (w - 17) * S, (h // 2) * S, 10 * S
+    d.ellipse((cx - r - 3 * S, cy - r - 3 * S, cx + r + 3 * S, cy + r + 3 * S), fill=(19, 22, 26, 255))
+    close_x(d, cx, cy, r, S)
+    return save(im.resize((w, h), Image.LANCZOS), name)
 
 
 def led_strip(size, acc):
@@ -873,6 +1073,8 @@ def led_strip(size, acc):
     return save(strip, name)
 
 
+# Panels a header chip counts as open for (MOD covers its four matrix pages).
+CHIP_PANELS = {PANEL_MOD1: (PANEL_MOD1, PANEL_MOD2, PANEL_LFO, PANEL_GEN)}
 CHIPS = [("ARP", "Arp Info", "Arp On", "amber", PANEL_ARP), ("GRAINZ", "Grain Info", "Grain On", "pink", PANEL_GRAIN),
          ("MOD", "Mod Info", None, "teal", PANEL_MOD1)]
 
@@ -905,7 +1107,11 @@ class Page:
         self.entries = []
         self.groups = [[None] * 4 for _ in range(4)]
         self.qbounds = ["0 0 0 0"] * 4
+        # 1.5: extra visibility handles for page controls below the header: the normal layout shows while BIG is
+        # off; big_page() sets its own; the overlays (browser, panels) clear it.
+        self.gate = []
         self.header()
+        self.gate = [BIG_OFF]
 
     # ---- static art
     def header(self):
@@ -913,6 +1119,8 @@ class Page:
         d.line((0, 64, W, 64), fill=(34, 38, 45), width=1)
         spaced(d, (16, 12), "WARPLINE", font(26, "Bold", display=True), (242, 245, 248), spacing=6)
         spaced(d, (17, 44), self.title, font(10, "Medium"), MUTED, spacing=2)
+        # 1.5: BIG switches the page to the big layout (one section at a time, larger controls).
+        self.add(comp_toggle("mint", 66, 34, "BIG"), "Big UI", "208 15 66 34", focusable=False)
         # Mini HUD chips: tap one to open its panel (ARP, GRAINZ, MOD).
         for i, (label, info, on, acc, panel) in enumerate(CHIPS):
             header_chip(self, 286 + i * 150, 10, 140, 44, label, info, on, acc, panel)
@@ -936,6 +1144,9 @@ class Page:
         # Tapping TYPE or PATCH opens the patch browser (invisible buttons over the boxes).
         self.add(comp_button(clear_img(116, 28), clear_img(116, 28), 1, 2, 116, 28), "Browser", f"{cx0} {y0 + 17} 116 28", focusable=False)
         self.add(comp_button(clear_img(pw, 30), clear_img(pw, 30), 1, 2, pw, 30), "Browser", f"{cx0 + 130} {y0 + 15} {pw} 30", focusable=False)
+        # 1.5: tapped again while the browser is open, they close it.
+        self.add(comp_button(clear_img(116, 28), clear_img(116, 28), 0, 2, 116, 28), "Browser", f"{cx0} {y0 + 17} 116 28", focusable=False, inv=[BROWSER_OPEN])
+        self.add(comp_button(clear_img(pw, 30), clear_img(pw, 30), 0, 2, pw, 30), "Browser", f"{cx0 + 130} {y0 + 15} {pw} 30", focusable=False, inv=[BROWSER_OPEN])
         # Favourite star for the shown patch (lit when it is one); tap to add or remove it.
         self.strip(star_strip(34), f"{x1 - 134} {y0 + 7} 34 34", 2, "Fav State")
         self.add(comp_button(clear_img(40, 40), clear_img(40, 40), 1, 1, 40, 40), "Favourite", f"{x1 - 137} {y0 + 4} 40 40", focusable=False)
@@ -967,7 +1178,7 @@ class Page:
         # 1.3: page controls below the header hide while a panel is open, so a focused control's orange
         # Focus outline (drawn above everything) does not show through the panel.
         if int(rect.split()[1]) >= 64 and not any(c.endswith("/%d/Parameter %d" % (NUM_PANELS, PI["Panel"])) for c in (inv or [])):
-            inv = (inv or []) + [panel_on(0)]
+            inv = (inv or []) + [panel_on(0)] + [g for g in self.gate if g not in (inv or [])]
         self.entries.append(G.entry(pname, ctype, G.obj(("version", 1), ("handleName", "Data")), rect, "Yes" if focusable else "No", "Hide", "Always",
                                     remap=[("Data", "Parameter %d" % idx)], invalidating=inv))
 
@@ -1041,6 +1252,11 @@ class Page:
             self.strip(img, r, frames, f"Osc{osc} WT Pos", inv=[pick])
             # Live View: the same picture driven by the modulated position, drawn on top while Live View is On.
             self.strip(img, r, frames, f"Osc{osc} WT Live", inv=[pick, LIVE_ON])
+        # 1.5: your own WAVs (Osc Table 10+) get the YOUR WAV picture, and with WAV Bars On their real shape as bars.
+        img = wt_strip("wav", acc, 16)
+        self.strip(img, r, 16, f"Osc{osc} WT Pos", inv=[wav_on(osc)])
+        self.strip(img, r, 16, f"Osc{osc} WT Live", inv=[wav_on(osc), LIVE_ON])
+        wave_bars(self, osc, rect, acc)
 
     def filter_view(self, rect, acc, cut, model):
         x0, y0, x1, y1 = rect
@@ -1343,20 +1559,38 @@ def panel_shell(p, k, title, acc, sub, art=None):
     """Full-screen panel below the header while Panel = k: blocker, background, title, CLOSE."""
     inv = [panel_on(k)]
     y0 = 64; bw, bh = W, H - y0
-    name = f"panel_bg_{k}.png"
-    if name not in ASSETS:
-        im = Image.new("RGBA", (bw, bh), BG + (255,)); d = ImageDraw.Draw(im)
-        d.rounded_rectangle((12, 4, bw - 12, bh - 12), 14, fill=(17, 19, 23), outline=BORDER, width=1)
+    def draw_title(d):
         d.ellipse((32, 26, 42, 36), fill=ACC[acc])
         tw = spaced(d, (52, 20), title, font(15, "Bold", display=True), TEXT, spacing=3)
         if sub:
             spaced(d, (64 + tw, 23), sub, font(11, "Medium"), MUTED, spacing=1.5)
-        if art:
-            art(d, im)
-        save(im, name)
     p.add(comp_button(clear_img(bw, bh), clear_img(bw, bh), k, NUM_PANELS, bw, bh), "Panel", f"0 {y0} {bw} {bh}", focusable=False, inv=inv)
-    p.image_inv(name, f"0 {y0} {bw} {bh}", inv)
-    p.add(comp_button(pill_img(130, 38, acc, True, "CLOSE"), pill_img(130, 38, acc, False, "CLOSE"), 0, NUM_PANELS, 130, 38),
+    if art:   # its own full background (the art is drawn on it)
+        name = f"panel_bg_{k}.png"
+        if name not in ASSETS:
+            im = Image.new("RGBA", (bw, bh), BG + (255,)); d = ImageDraw.Draw(im)
+            d.rounded_rectangle((12, 4, bw - 12, bh - 12), 14, fill=(17, 19, 23), outline=BORDER, width=1)
+            draw_title(d)
+            art(d, im)
+            save(im, name)
+        p.image_inv(name, f"0 {y0} {bw} {bh}", inv)
+    else:     # 1.5: one shared background for the plain panels, plus a small title image (saves ~2.9 MB decoded each)
+        name = "panel_bg_plain.png"
+        if name not in ASSETS:
+            im = Image.new("RGBA", (bw, bh), BG + (255,))
+            ImageDraw.Draw(im).rounded_rectangle((12, 4, bw - 12, bh - 12), 14, fill=(17, 19, 23), outline=BORDER, width=1)
+            save(im, name)
+        p.image_inv(name, f"0 {y0} {bw} {bh}", inv)
+        tname = f"panel_title_{k}.png"
+        if tname not in ASSETS:
+            im = Image.new("RGBA", (760, 44), (0, 0, 0, 0)); draw_title(ImageDraw.Draw(im))
+            box = im.getchannel("A").getbbox()
+            save(im.crop((0, 0, box[2] + 2, 44)), tname)
+        tw_, th_ = Image.open(os.path.join(OUT, tname)).size
+        p.image_inv(tname, f"0 {y0} {tw_} {th_}", inv)
+    # 1.5: one red CLOSE style in both states. A Button shows off_img while its param != buttonId, which is always
+    # while the panel is open, so the old off image made CLOSE a dark grey pill that people missed.
+    p.add(comp_button(close_img(130, 38), close_img(130, 38), 0, NUM_PANELS, 130, 38),
           "Panel", f"{W - 162} {y0 + 12} 130 38", focusable=False, inv=inv)
     return inv, y0
 
@@ -1822,14 +2056,345 @@ def lfo_art(d, im):
         spaced(d, (x + cw / 2, 400 + 56 + 3), "RATE (SYNC = SECONDS)", font(10, "SemiBold"), LABEL, spacing=1, anchor="c")
 
 
+# ============================================================================================ 1.5 BIG layout
+# BIG (header button, "Big UI") shows one section of the page at a time with larger controls: a tab row picks the
+# section ("Big Tab", shared by all pages). Same parameters and Q-Links as the normal layout; only the screen differs.
+# Displays reuse the normal film strips at a larger size (MPC draws a film-strip frame into the component's bounds).
+BIG_Y0 = 138                  # section panel top (the tab row is above it)
+BIG_KNOB, BIG_VSIZE = 96, 24.0
+
+
+def big_tab_img(w, h, acc, on, label):
+    name = "bigtab_%dx%d_%s_%s_%s.png" % (w, h, acc, "".join(c for c in label.lower() if c.isalnum()), "on" if on else "off")
+    if name in ASSETS:
+        return name
+    S = 3
+    im = Image.new("RGBA", (w * S, h * S), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    col = ACC[acc]
+    f = font(int(21 * S), "Bold", display=True)
+    if on:
+        d.rounded_rectangle((S, S, w * S - S, h * S - S), 12 * S, fill=col + (255,))
+        spaced(d, (w * S / 2, h * S / 2 - 13 * S), label, f, (11, 31, 24), spacing=2 * S, anchor="c")
+    else:
+        d.rounded_rectangle((S, S, w * S - S, h * S - S), 12 * S, fill=(21, 24, 28, 255), outline=(46, 52, 61, 255), width=S)
+        tw = sum(d.textlength(c, font=f) for c in label) + 2 * S * (len(label) - 1)
+        x = (w * S - tw) / 2 + 9 * S
+        d.ellipse((x - 20 * S, h * S / 2 - 5 * S, x - 10 * S, h * S / 2 + 5 * S), fill=col + (255,))
+        spaced(d, (x, h * S / 2 - 13 * S), label, f, MUTED, spacing=2 * S)
+    return save(im.resize((w, h), Image.LANCZOS), name)
+
+
+def big_cover_img():
+    """Opaque cover over the normal page while BIG is on, with the section panel drawn in (one image for every page)."""
+    name = "big_cover.png"
+    if name not in ASSETS:
+        im = Image.new("RGBA", (W, H - 64), BG + (255,))
+        ImageDraw.Draw(im).rounded_rectangle((16, BIG_Y0 - 64, W - 16, H - 16 - 64), 14, fill=PANEL, outline=BORDER, width=1)
+        save(im, name)
+    return name
+
+
+class BigArt:
+    """The section's static art (title, captions, box outlines), drawn on a see-through layer. Saved as small tiles
+    holding only what was drawn (1.5: one full-screen image per section cost about 66 MB of decoded images for BIG);
+    the panel and the display wells are shared images."""
+    def __init__(self):
+        self.im = Image.new("RGBA", (W, H - BIG_Y0 + 2), (0, 0, 0, 0))
+        self.d = ImageDraw.Draw(self.im)
+
+    def y(self, v):
+        return v - BIG_Y0
+
+    def tiles(self, prefix, tw=160, th=60):
+        """[(file, x, y, w, h)] of the non-empty parts, in screen coordinates."""
+        out = []
+        for ty in range(0, self.im.size[1], th):
+            for tx in range(0, self.im.size[0], tw):
+                part = self.im.crop((tx, ty, min(tx + tw, self.im.size[0]), min(ty + th, self.im.size[1])))
+                box = part.getchannel("A").getbbox()
+                if not box:
+                    continue
+                part = part.crop(box)
+                name = f"{prefix}_{len(out)}.png"
+                if name not in ASSETS:
+                    save(part, name)
+                out.append((name, tx + box[0], BIG_Y0 + ty + box[1], part.size[0], part.size[1]))
+        return out
+
+
+def big_shared_img(name, w, h, fill, outline, radius):
+    """A plain rounded box shared by every BIG section (the panel, the display wells)."""
+    if name not in ASSETS:
+        im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+        ImageDraw.Draw(im).rounded_rectangle((0, 0, w - 1, h - 1), radius, fill=fill, outline=outline, width=1)
+        save(im, name)
+    return name
+
+
+def big_section(p, sec, inv):
+    art = BigArt(); d = art.d; Y = art.y
+    acc = sec["acc"]
+    ent = lambda e: p.entries.append(e)   # noqa: E731
+    gate = inv + [panel_on(0)]
+    if sec.get("title"):
+        tw = spaced(d, (36, Y(150)), sec["title"], font(28, "Bold", display=True), ACC[acc], spacing=3)
+        if sec.get("sub"):
+            spaced(d, (52 + tw, Y(160)), sec["sub"], font(15, "SemiBold"), MUTED, spacing=2)
+    disp = sec.get("display")
+    rx0, rx1, ry = 32, W - 32, 196 if sec.get("display") else 236   # without a display, the row goes under the title
+    if disp:
+        lx0, ly0, lx1, ly1 = 32, 196, 640, 596
+        rx0 = 668
+        p.image_inv(big_shared_img("big_well.png", lx1 - lx0, ly1 - ly0, WELL, WELL_EDGE, 12), f"{lx0} {ly0} {lx1 - lx0} {ly1 - ly0}", gate)
+        kind = disp[0]
+        if kind in ("wt", "flt"):
+            dw, dh = 600, 322
+            dx, dy = (lx0 + lx1 - dw) // 2, (ly0 + ly1 - dh) // 2
+            r = f"{dx} {dy} {dw} {dh}"
+            if kind == "wt":
+                _, n, wkind = disp
+                for t, tk in enumerate(TABLE_KINDS):
+                    pick = "IndexedEnabling/%d/%d/Parameter %d" % (t, NUM_TABLE_CHOICES, PI[f"Osc{n} Table"])
+                    frames = 48 if tk is None else (1 if tk in ("sine", "tri", "sawpure", "square") else 16)
+                    img = wt_strip(tk or wkind, OSC_ACC[n - 1], frames)
+                    p.strip(img, r, frames, f"Osc{n} WT Pos", inv=gate + [pick])
+                    p.strip(img, r, frames, f"Osc{n} WT Live", inv=gate + [pick, LIVE_ON])
+                img = wt_strip("wav", OSC_ACC[n - 1], 16)   # 1.5: your own WAVs, and their bars (WAV Bars)
+                p.strip(img, r, 16, f"Osc{n} WT Pos", inv=gate + [wav_on(n)])
+                p.strip(img, r, 16, f"Osc{n} WT Live", inv=gate + [wav_on(n), LIVE_ON])
+                wave_bars(p, n, (dx, dy, dx + dw, dy + dh), OSC_ACC[n - 1], gate)
+            else:
+                _, cut, model, facc = disp
+                live = {"F1 Cutoff": "F1 Cut Live", "F2 Cutoff": "F2 Cut Live"}[cut]
+                for m in range(8):
+                    mk = "IndexedEnabling/%d/8/Parameter %d" % (m, PI[model])
+                    p.strip(filter_strip(MODEL_FAMILY[m], facc), r, 48, cut, inv=gate + [mk])
+                    p.strip(filter_strip(MODEL_FAMILY[m], facc), r, 48, live, inv=gate + [mk, LIVE_ON])
+        elif kind == "env":
+            _, name, eacc, pre = disp
+            ent(G.entry(name + " big", "Envelope", env_data(name, eacc, [PI[f"{pre} {x}"] for x in ("Attack", "Decay", "Sustain", "Release")]),
+                        f"{lx0 + 4} {ly0 + 4} {lx1 - lx0 - 8} {ly1 - ly0 - 8}", "No", "Hide", "Always", invalidating=gate))
+        elif kind == "icon":
+            _, icon, iacc = disp
+            iw, ih = 600, 236
+            p.image_inv(fx_icon(icon, iacc, iw, ih), f"{(lx0 + lx1 - iw) // 2} {(ly0 + ly1 - ih) // 2} {iw} {ih}", gate)
+    # top row: boxes, toggles, segments (label above each)
+    items = sec.get("controls", [])
+    if items:
+        gap = 16
+        widths = []
+        for it in items:
+            if it[0] == "seg":
+                widths.append(len(it[3]) * 104 + (len(it[3]) - 1) * 8)
+            elif it[0] == "toggle":
+                widths.append(130)
+            else:
+                widths.append(None)
+        fixed = sum(w for w in widths if w) + gap * (len(items) - 1)
+        nflex = sum(1 for w in widths if w is None)
+        flex = min(360, (rx1 - rx0 - fixed) // nflex) if nflex else 0
+        x = rx0
+        for it, w in zip(items, widths):
+            w = w or flex
+            kind, pname, label = it[0], it[1], it[2]
+            spaced(d, (x, Y(ry - 26)), label, font(15, "SemiBold"), LABEL, spacing=2)
+            iacc = it[4] if kind == "seg" and len(it) > 4 else (it[3] if kind == "toggle" and len(it) > 3 else acc)
+            if kind in ("box", "table", "picker"):
+                d.rounded_rectangle((x, Y(ry), x + w, Y(ry + 52)), 10, fill=(17, 20, 24), outline=(46, 52, 61), width=1)
+                d.line((x + w - 34, Y(ry + 21), x + w - 26, Y(ry + 30), x + w - 18, Y(ry + 21)), fill=MUTED, width=2, joint="curve")
+                p.add(comp_box(w - 40, 52, acc, kind == "box", 22.0, TEXT, show_value=kind != "table"), pname, f"{x} {ry} {w - 40} 52",
+                      focusable=kind == "box", inv=gate)
+                if kind == "table":   # 1.5: the name from Osc<n> Table Name (see table_box)
+                    p.value_label(f"Osc{it[3]} Table Name", f"{x + 4} {ry} {w - 48} 52", argb(TEXT), 22.0, inv=gate)
+                if kind == "table":
+                    p.add(comp_button(clear_img(w, 52), clear_img(w, 52), PANEL_TABLES1 + it[3] - 1, NUM_PANELS, w, 52), "Panel",
+                          f"{x} {ry} {w} 52", focusable=False, inv=gate)
+                elif kind == "picker":
+                    p.add(comp_button(clear_img(w, 52), clear_img(w, 52), it[3], NUM_PANELS, w, 52), "Panel",
+                          f"{x} {ry} {w} 52", focusable=False, inv=gate)
+            elif kind == "toggle":
+                p.add(comp_toggle(iacc, 130, 52, "ON"), pname, f"{x} {ry} 130 52", inv=gate)
+            elif kind == "seg":
+                key, sw, sh = comp_seg(it[3], 104, 52, 8, iacc)
+                p.add(key, pname, f"{x} {ry} {sw} {sh}", inv=gate)
+            x += w + gap
+        ry += 52 + 40
+    # knobs: one or more rows, up to 4 per row, centred in the free space
+    rows = sec.get("knob_rows") or ([("", acc, sec["knobs"])] if sec.get("knobs") else [])
+    if rows:
+        free_top, free_bot = ry, 596
+        for size in (BIG_KNOB, 72, 56):   # the biggest that fits; 72 and 56 are the normal pages' sizes (shared strips)
+            kh = size + 66
+            total = len(rows) * kh + (len(rows) - 1) * 14
+            if total <= free_bot - free_top:
+                break
+        vsize = BIG_VSIZE
+        y = free_top + max(0, (free_bot - free_top - total) // 2)
+        for title, racc, knobs in rows:
+            x0 = rx0
+            if title:
+                d.ellipse((rx0, Y(y + 6), rx0 + 10, Y(y + 16)), fill=ACC[racc])
+                spaced(d, (rx0 + 18, Y(y)), title, font(17, "Bold", display=True), ACC[racc], spacing=2)
+                x0 = rx0 + 120
+            n = len(knobs)
+            cw = (rx1 - x0) / n
+            for i, k in enumerate(knobs):
+                pname, cap = k[0], k[1]
+                bi = len(k) > 2 and k[2]
+                key, kw, _ = comp_knob(size, racc, bi, vsize, size + 34)
+                kx = int(x0 + cw * i + (cw - kw) / 2)
+                p.add(key, pname, f"{kx} {y} {kw} {size + 34 + int(vsize + 3)}", inv=gate)
+                if cap:
+                    spaced(d, (kx + kw / 2, Y(y + size + 6)), cap, font(18, "Bold"), LABEL, spacing=2, anchor="c")
+                elif len(k) > 3:   # a name that comes from the patch (macro names)
+                    p.value_label(k[3], f"{kx - 30} {y + size + 6} {kw + 60} 24", argb(LABEL), 18.0, inv=gate)
+            y += kh + 14
+    if sec.get("custom"):
+        sec["custom"](p, art, gate)
+    if sec.get("note"):
+        spaced(d, (36, Y(586)), sec["note"], font(13, "Medium"), MUTED, spacing=1)
+    # the art goes under this section's controls (the caller inserts the tiles before them)
+    return art.tiles("bigart_%d_%s" % (p.fn, "".join(c for c in sec["tab"].lower() if c.isalnum())))
+
+
+def big_page(p, sections):
+    """Adds the BIG layout to page p: cover, tab row, and each section (shown while its tab is picked)."""
+    p.gate = [BIG_ON]
+    cover = big_cover_img()
+    # Blocker + cover: catch taps on the empty parts and hide the normal page.
+    p.add(comp_button(clear_img(W, H - 64), clear_img(W, H - 64), 1, 2, W, H - 64), "Big UI", f"0 64 {W} {H - 64}", focusable=False)
+    p.image_inv(cover, f"0 64 {W} {H - 64}", [BIG_ON, panel_on(0)])
+    n = len(sections)
+    tw = (W - 32 - 10 * (n - 1)) // n
+    for t, sec in enumerate(sections):
+        x = 16 + t * (tw + 10)
+        p.add(comp_button(big_tab_img(tw, 50, sec["acc"], True, sec["tab"]), big_tab_img(tw, 50, sec["acc"], False, sec["tab"]), t, BIG_TABS, tw, 50),
+              "Big Tab", f"{x} 76 {tw} 50", focusable=False)
+    for t in range(BIG_TABS):
+        sec = sections[min(t, n - 1)]   # a tab number this page doesn't have shows its last section
+        inv = [BIG_ON, big_tab(t)]
+        start = len(p.entries)
+        tiles = big_section(p, sec, inv)
+        for i, (name, x, y, w, h) in enumerate(tiles):
+            p.entries.insert(start + i, G.entry(name, "Image", G.obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", name)),
+                                                f"{x} {y} {w} {h}", "No", "Hide", "Always", invalidating=inv + [panel_on(0)]))
+    p.gate = [BIG_OFF]
+
+
+# ---- what each page shows in BIG
+def osc_section(n, knobs):
+    acc = OSC_ACC[n - 1]
+    return dict(tab=f"OSC {n}", title=f"OSC {n}", acc=acc, display=("wt", n, WAVE_KIND[n - 1]),
+                controls=[("table", f"Osc{n} Table", "TABLE", n), ("box", f"Osc{n} Warp Mode", "WARP")], knobs=knobs)
+
+
+def env_section(pre, nm, acc, sub):
+    return dict(tab=nm, title=nm, sub=sub, acc=acc, display=("env", nm, acc, pre),
+                knobs=[(f"{pre} Attack", "ATTACK"), (f"{pre} Decay", "DECAY"), (f"{pre} Sustain", "SUSTAIN"), (f"{pre} Release", "RELEASE")])
+
+
+MACRO_KNOBS = [("Macro %d" % (i + 1), "", False, "Macro %d Name" % (i + 1)) for i in range(4)]
+BIG = {
+    "MAIN": [osc_section(n, [(f"Osc{n} WT Pos", "WT POS"), (f"Osc{n} Unison", "UNISON"), (f"Osc{n} Detune", "DETUNE"), (f"Osc{n} Level", "LEVEL")])
+             for n in (1, 2, 3)] + [
+        dict(tab="FILTER 1", title="FILTER 1", acc="pink", display=("flt", "F1 Cutoff", "F1 Model", "pink"), controls=[("box", "F1 Model", "MODEL")],
+             knobs=[("F1 Cutoff", "CUTOFF"), ("F1 Reso", "RESO"), ("F1 Drive", "DRIVE"), ("F1 Blend", "BLEND")]),
+        dict(tab="MACROS", title="MACROS", sub="NAMES COME FROM THE PATCH", acc="white", knob_rows=[("", "white", MACRO_KNOBS)])],
+    "OSC": [osc_section(n, [(f"Osc{n} Transp", "TRANSP", True), (f"Osc{n} Fine", "FINE", True), (f"Osc{n} Warp", "WARP"), (f"Osc{n} Morph", "MORPH")])
+            for n in (1, 2, 3)] + [
+        dict(tab="SOURCES", title="SOURCES", sub="ON / OFF", acc="white",
+             controls=[("toggle", "Osc1 On", "OSC 1", "mint"), ("toggle", "Osc2 On", "OSC 2", "blue"), ("toggle", "Osc3 On", "OSC 3", "amber"),
+                       ("toggle", "Noise/Smp On", "NOISE / SAMPLE", "violet")]),
+        dict(tab="MIX", title="MIX", acc="white",
+             knob_rows=[(f"OSC {n}", OSC_ACC[n - 1], [(f"Osc{n} Level", "LEVEL"), (f"Osc{n} Unison", "UNISON"), (f"Osc{n} Detune", "DETUNE"), (f"Osc{n} WT Pos", "WT POS")])
+                        for n in (1, 2, 3)])],
+    "FILTER": [
+        dict(tab="FILTER 1", title="FILTER 1", acc="pink", display=("flt", "F1 Cutoff", "F1 Model", "pink"), controls=[("box", "F1 Model", "MODEL")],
+             knob_rows=[("", "pink", [("F1 Cutoff", "CUTOFF"), ("F1 Reso", "RESO"), ("F1 Drive", "DRIVE"), ("F1 Blend", "BLEND")]),
+                        ("", "pink", [("F1 Style", "STYLE"), ("F1 Keytrack", "KEYTRK", True), ("F1 Mix", "MIX")])]),
+        dict(tab="FILTER 2", title="FILTER 2", acc="violet", display=("flt", "F2 Cutoff", "F2 Model", "violet"), controls=[("box", "F2 Model", "MODEL")],
+             knob_rows=[("", "violet", [("F2 Cutoff", "CUTOFF"), ("F2 Reso", "RESO"), ("F2 Drive", "DRIVE"), ("F2 Blend", "BLEND")]),
+                        ("", "violet", [("F2 Style", "STYLE"), ("F2 Keytrack", "KEYTRK", True), ("F2 Mix", "MIX")])]),
+        dict(tab="VOICE", title="VOICE", sub="ROUTING · GLIDE", acc="white",
+             controls=[("toggle", "F1 On", "FILTER 1", "pink"), ("toggle", "F2 On", "FILTER 2", "violet"), ("toggle", "Legato", "LEGATO", "white")],
+             knobs=[("Glide", "GLIDE")]),
+        env_section("Env2", "ENV 2", "blue", "OFTEN THE FILTER ENVELOPE")],
+    "ENV/MAC": [env_section("Amp", "ENV 1", "mint", "AMP"), env_section("Env2", "ENV 2", "blue", "MOD"), env_section("Env3", "ENV 3", "amber", "MOD"),
+                dict(tab="MACROS", title="MACROS", sub="NAMES COME FROM THE PATCH", acc="white", knob_rows=[("", "white", MACRO_KNOBS)])],
+    "FX": [
+        dict(tab="DISTORTION", title="DISTORTION", acc="coral", display=("icon", "dist", "coral"),
+             controls=[("toggle", "Dist On", "ON", "coral"), ("box", "Dist Type", "TYPE")], knobs=[("Dist Drive", "DRIVE", True), ("Dist Mix", "MIX")]),
+        dict(tab="DELAY", title="DELAY", acc="teal", display=("icon", "delay", "teal"),
+             controls=[("toggle", "Delay On", "ON", "teal"), ("box", "Delay Time", "TIME")], knobs=[("Delay Fdbk", "FEEDBACK"), ("Delay Mix", "MIX")]),
+        dict(tab="REVERB", title="REVERB", acc="blue", display=("icon", "reverb", "blue"),
+             controls=[("toggle", "Reverb On", "ON", "blue")], knobs=[("Reverb Size", "SIZE"), ("Reverb Decay", "DECAY"), ("Reverb Mix", "MIX")]),
+        dict(tab="MOD FX", title="MOD FX", acc="violet", display=("icon", "mod", "violet"),
+             controls=[("toggle", "Chorus On", "CHORUS", "violet"), ("toggle", "Phaser On", "PHASER", "violet")],
+             knobs=[("Chorus Mix", "CHORUS MIX"), ("Phaser Mix", "PHASER MIX")])],
+}
+
+
+def patch_browse(p, art, gate):
+    d, Y = art.d, art.y
+    spaced(d, (36, Y(150)), "PATCH", font(28, "Bold", display=True), ACC["mint"], spacing=3)
+    x0, x1, y0, y1 = 32, W - 32, 200, 320
+    d.rounded_rectangle((x0, Y(y0), x1, Y(y1)), 16, fill=(19, 22, 26), outline=(46, 52, 61), width=1)
+    d.line((x0 + 120, Y(y0 + 1), x0 + 120, Y(y1 - 1)), fill=(46, 52, 61)); d.line((x1 - 120, Y(y0 + 1), x1 - 120, Y(y1 - 1)), fill=(46, 52, 61))
+    p.add(comp_arrow(True, 118, 118), "Prev", f"{x0 + 1} {y0 + 1} 118 118", focusable=False, inv=gate)
+    p.add(comp_arrow(False, 118, 118), "Next", f"{x1 - 119} {y0 + 1} 118 118", focusable=False, inv=gate)
+    pw = x1 - x0 - 280
+    p.add(comp_box(pw, 80, "mint", True, 40.0, colour=TEXT, show_value=False), "Patch", f"{x0 + 140} {y0 + 20} {pw} 80", inv=gate)
+    p.value_label("Patch Name", f"{x0 + 140} {y0 + 20} {pw} 80", argb(TEXT), 40.0, inv=gate)
+    # second row: TYPE, GENRE, RANDOM, status
+    y = 380
+    for x, w, lab in ((32, 260, "TYPE"), (312, 420, "GENRE")):
+        spaced(d, (x, Y(y - 26)), lab, font(15, "SemiBold"), LABEL, spacing=2)
+        d.rounded_rectangle((x, Y(y), x + w, Y(y + 60)), 12, fill=(17, 20, 24), outline=ACC["mint"] if lab == "GENRE" else (46, 52, 61), width=1)
+    p.add(comp_box(260, 60, "mint", True, 26.0, colour=ACC["mint"]), "Category", f"32 {y} 260 60", inv=gate)
+    p.add(comp_box(420, 60, "mint", False, 24.0, ACC["mint"]), "Genre", f"312 {y} 420 60", focusable=False, inv=gate)
+    p.add(comp_button(clear_img(420, 60), clear_img(420, 60), PANEL_GENRES, NUM_PANELS, 420, 60), "Panel", f"312 {y} 420 60", focusable=False, inv=gate)
+    p.add(comp_button(pill_img(220, 60, "violet", True, "RANDOM"), pill_img(220, 60, "violet", True, "RANDOM"), 1, 1, 220, 60),
+          "Random Patch", f"752 {y} 220 60", focusable=False, inv=gate)
+    spaced(d, (992, Y(y - 26)), "LOAD STATUS", font(15, "SemiBold"), LABEL, spacing=2)
+    d.rounded_rectangle((992, Y(y), W - 32, Y(y + 60)), 12, fill=(17, 20, 24), outline=(38, 43, 51), width=1)
+    p.value_label("Status", f"1006 {y} {W - 32 - 1006 - 14} 60", argb(ACC["mint"]), 30.0, "left verticallyCentred", inv=gate)
+    spaced(d, (36, Y(486)), "Arrows: next / previous patch of the chosen TYPE and GENRE.   Data wheel or Q-Link 1: every patch.", font(15, "Medium"), MUTED, spacing=1)
+    spaced(d, (36, Y(512)), "The LIST tab scrolls the whole list; tap a row to load it.", font(15, "Medium"), MUTED, spacing=1)
+
+
+def patch_list_big(p, art, gate):
+    d, Y = art.d, art.y
+    spaced(d, (36, Y(150)), "LIST", font(28, "Bold", display=True), ACC["mint"], spacing=3)
+    key, sw, sh = comp_seg(["DRAG", "TAP"], 120, 40, 8, "mint")
+    spaced(d, (W - 32 - sw - 150, Y(160)), "LIST TOUCH", font(15, "SemiBold"), LABEL, spacing=2)
+    p.add(key, "List Touch", f"{W - 32 - sw} 148 {sw} {sh}", focusable=False, inv=gate)
+    patch_list(p, 32, 198, W - 64, 56, 7, 28.0, inv=gate, drag="List Drag Page")
+
+
+BIG["PATCH"] = [
+    dict(tab="BROWSE", acc="mint", custom=patch_browse),
+    dict(tab="SOUND", title="SOUND", acc="mint",
+         controls=[("seg", "Quality", "QUALITY", ["ECO", "HIGH"]), ("seg", "Live View", "LIVE VIEW", ["OFF", "ON"]),
+                   ("seg", "Engine Thread", "ENGINE THREAD", ["OFF", "ON"], "violet")],
+         knob_rows=[("", "white", [("Volume", "VOLUME")]), ("", "mint", [("Max Voices", "MAX VOICES"), ("Max Unison", "MAX UNISON")])]),
+    dict(tab="LIST", acc="mint", custom=patch_list_big)]
+# SOUND: one row, coloured per knob, reads better
+BIG["PATCH"][1]["knob_rows"] = None
+BIG["PATCH"][1]["knobs"] = [("Volume", "VOLUME"), ("Vel Sens", "VELOCITY"), ("Max Voices", "MAX VOICES"), ("Max Unison", "MAX UNISON")]
+
+for pg in PAGES:
+    big_page(pg, BIG[pg.name])
+
 # The overlays go on top of every page, last, so they cover everything while open.
 for pg in PAGES:
+    pg.gate = []
     browser_overlay(pg)
     arp_panel(pg)
     grain_panel(pg)
     mod_panel(pg)
     tables_panel(pg)
     genres_panel(pg)
+    files_panel(pg)
 
 
 # ------------------------------------------------------------------------------------------------ write

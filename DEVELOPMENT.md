@@ -32,7 +32,7 @@ builds still load. Your own patch folder moved from `<drive>\Vitalium\Patches` t
 - `tools/add_pressure.py`: the 1.4 pad-pressure routing for factory patches (safe to rerun).
 - `tools/state_dump.cpp`: a state.json for the skin previews, from the running plugin.
 - `tools/genres.py`: writes `Content/Genres.txt`, the factory patches' genres. Run it after adding patches.
-- `tools/make_factory.cpp`: generates the 519 factory patches (a table named "@n" is Warpline's own built-in table n).
+- `tools/make_factory.cpp`: generates the 659 factory patches (a table named "@n" is Warpline's own built-in table n).
   - It uses CC0 wavetables from atsushieno/open-vital-resources.
   - It sets loudness (target -16 dBFS at velocity 0.8) and velocity sensitivity by type.
   - Run: `make_factory <open-vital-resources> Content/Patches` (takes about 5 minutes).
@@ -52,10 +52,22 @@ builds still load. Your own patch folder moved from `<drive>\Vitalium\Patches` t
   - List Touch, List Drag, List Drag Page.
   275 + 3 = 278 in total.
   `first_v11_index_` splits `parameterChanged`/`formatValue`.
+- **BIG layout (1.5; device test 2026-12-09, Live III):** two screen parameters appended after Patch Name, `Big UI`
+  (Off/On) and `Big Tab` (1-5, shared by all pages). `big_page()` in `tools_build_skin.py` adds to each page an opaque
+  cover and blocker, a tab row and each section's controls, gated by `IndexedEnabling` on both; the normal page controls
+  get `IndexedEnabling/0/2/Parameter <Big UI>` through `Page.gate`. What each page shows is the `BIG` table. The big
+  wavetable and filter displays reuse the normal film strips in larger bounds, which assumes MPC draws a frame into the
+  component's bounds (not yet seen on a device; `tools_preview_skin.py` pastes strips at their own size, so the preview
+  shows them small). Q-Link outlines (`qlinkBoundsData`) are per page, so in BIG they still frame the normal columns.
 - **Panels:** one choice parameter `Panel` (Closed, Arp, Granulator, Mod 1-8, Mod 9-16, LFOs).
   - Each overlay is shown with `IndexedEnabling/<k>/6/Parameter <Panel>`.
   - It starts with a see-through blocker button that sets Panel to its own value, like the browser's.
   - Opening a panel closes the browser and the other way round (in `parameterChanged`).
+  - Close by tapping again (skin only, 2026-12-08, offline preview): each header chip has a second button over it, one per
+    panel it opens (MOD: Mod 1-8, Mod 9-16, LFOs, Gen), shown only while that panel is open, that sets Panel to Closed; the
+    TYPE and PATCH boxes get one that sets Browser to Closed. The top visible button takes the touch. CLOSE uses one red
+    `close_img` for both button states: a Button shows its off image whenever its value isn't its buttonId, which is
+    always while the panel is open, so the old accent `pill_img(on/off)` pair showed a grey off pill.
   - `tools/skin_check.py` reports every page control under a blocker as TOUCH. It doesn't model invalidating handles,
     so that is expected.
 - **Arp** (`Arp.h`): runs on the audio thread and feeds Warpline's engine directly.
@@ -227,6 +239,57 @@ builds still load. Your own patch folder moved from `<drive>\Vitalium\Patches` t
 - `tools/state_dump.cpp`: plays the plugin like the tests, applies `Param=normalised` / `Param~choice text` / `note=` /
   `wait=` steps and prints a state.json for `tools_preview_skin.py` (how the 1.4 screenshots were made).
 
+## 1.5.0 (2026-12-09)
+
+Device test (Live III Gen2, firmware 3.10.1, 2026-12-09, test builds 1-7): the user reports BIG, the close fixes, the new
+patches and Breakcore genre, the SD card browser, the sample import, the WAV pictures and WAV Bars all working.
+
+- **BIG layout and tap-again-to-close:** see "Panels" above. Device test (Live III, 2026-12-09): the user reports BIG, the
+  tap-again closes and the red CLOSE buttons all work.
+- **Patches (2026-12-09, offline):** `addMore6` in `make_factory.cpp`, 140 patches written by a generator script from family
+  templates (kept out of the repo, like 1.3's): house 36, DnB / jungle 36, UK garage 32, breakcore 36; 659 in all. Basses are
+  loudness-matched on a low note (`g_low_names`). Rendered with `render_demo` (house 124, DnB 172, UKG 132, breakcore 170 BPM)
+  for listening. Seven came out quiet in the first loudness pass (Dub Techno Chord, Liquid Harp, Crushed Organ Stab and
+  others) and got a different table or more cutoff. `Content/Cpu.txt`: the older ratings are kept as they were; the new
+  patches are rated against the median of the same run (3.01 % here, 3.68 % in 1.4's run).
+- **SD card browser (2026-12-09, offline; `tools/test_v15.cpp` passes under ASan):** Panel gains Osc1-3 Files (11-13, 14
+  choices). New screen params after Big Tab: Osc1-3 Table Name (the TABLE boxes and menus show these instead of Osc Table's
+  skin names, which MPC reads only at startup), File Path, File Info, File Up, File Page Up, File Page Down, File Row 1-8.
+  The worker lists a folder (folders, then .wav, hidden ones left out, at most 4000), keeps the page, and on a WAV adds its
+  path to `user_tables_` (`userTableFor`, capacity reserved so readers never see a move; all access under
+  `user_table_mutex_`, the file read outside it) and picks it on the panel's oscillator. Start folder: the plugin's drive;
+  top: its parent when that is `/media` (`WARPLINE_FILE_ROOT` for the test host). Texts stay within 31 characters (the
+  framework's VST string size). State: after the values, "WTB1" and each oscillator's WAV path; loading finds the path again
+  (or adds it), so a pick survives a changed WAV list. `WavTable.h` now also reads any sound (a sample) as 2048-sample
+  frames from the start. Bug found by the test: `listFolderLocked` took its folder by reference to an entry it clears.
+- **Sample import (2026-12-09, offline):** feedback: smoothing is needed to avoid artifacts. A slice of a sample doesn't
+  loop, and the jump at the wrap is a buzz every cycle. `WavTable.h`: a WAV that isn't a table (no clm chunk, not a
+  multiple of 2048, over 4096 samples) is checked for pitch every 2048 samples (YIN on a 4x decimated copy, 40 Hz-1 kHz,
+  threshold 0.15, refined at full rate). Half or more pitched: each frame is one period from an upward zero crossing,
+  stretched to 2048 with its last eighth cross-faded into the period before. Otherwise: 2048-sample slices with a 256-sample
+  loop crossfade into the audio before the slice. DC removed per frame. Measured on the test WAVs: the jump at the wrap
+  went from 0.09-0.29 (100-200x a normal sample step) to about a normal step; a kick's energy above 6 kHz from -30 to
+  -55..-72 dB.
+- **WAV pictures (2026-12-09, offline, `test_v15`):** screen params Osc1-3 WAV (No/Yes, follows Osc Table >= 10), WAV
+  Bars (Off/On, experimental) and Osc1-3 Bar 1-32. The skin shows a generic YOUR WAV film strip (`wt_strip("wav")`, 16
+  frames, follows WT POS) on Osc<n> WAV = Yes, in the normal and BIG displays. With WAV Bars On, `updateWaveBars()` (worker)
+  writes the WAV's frame at the shown WT POS (the Live View value) as 32 bar heights (0.5 = the middle line), only for
+  changed bars; the skin draws them (`wave_bars`, one 33-frame strip per colour, about 30 KB) over a cover on the MAIN and
+  OSC pages and in BIG. Open on a device: how smoothly MPC redraws 32-96 bars while WT POS moves.
+- **Skin memory (2026-12-09, offline):** NOTES says MPC writes every distinct knob strip to a RAM tmpfs on each skin load
+  and never frees it. Knob strips now have 64 frames (`KNOB_FRAMES`, was 127), BIG's smaller fallbacks reuse the normal
+  pages' 72 and 56 px strips, BIG's section art is small tiles over one shared cover (was a full-screen image per
+  section), and the plain panels share one background with a small title image. Decoded images: 454 MB -> about 321 MB;
+  knob strips 110 -> 54 MB per load. WAV Bars also draw in BIG.
+- **GENRE back to the browser (2026-12-09, offline, `test_v15`):** opening Panel = Genres while the browser is open sets
+  `genre_from_browser_`; when the panel closes (a pick, closed by the worker, or CLOSE) the browser opens again. Any other
+  panel clears it. User report: a pick went back to the page under the browser.
+- **Breakcore genre:** appended to `kGenres` (13 with All) and `tools/genres.py`; besides the new patches it tags the older
+  hoovers, rave and orchestra stabs, glitch and crush patches. The GENRE menu is 5 x 3 tiles (238 px).
+- `tools/patch_names.json` regenerated (`state_dump --choices Patch`): Init + 659.
+- host_sim's state round trip fails now and then on display-only params (Osc2 WT Live, F2 Cut Live, List Current); the
+  same params, timing dependent, passed on other runs. Not from these changes.
+
 ## Desktop beta (2026-11-27)
 
 - `desktop/CMakeLists.txt`: `warpline_engine` is the MPC plugin (src/, vital/, shim/) as a library with `VSTPluginMain`;
@@ -276,6 +339,7 @@ builds still load. Your own patch folder moved from `<drive>\Vitalium\Patches` t
   - At block 512 the parameter sweep sometimes warns about denormals inside Vital's engine; that warning is harmless.
 - Always try a build on the MPC before releasing: every page, the Q-Links, the browser, save and reload a project.
 
+- 1.5 test: `tools/test_v15.cpp` (SD card browser and table names; needs a folder of test WAVs, see its header), run under ASan.
 - 1.4 test: `tools/test_v14.cpp` (chord, pressure, RANDOM, LIGHT, macro names, WAV tables with `WARPLINE_USER_TABLES`,
   engine thread), run under ASan.
 - 1.3 idle test: `tools/test_v13.cpp` (build line at the top), run under ASan.

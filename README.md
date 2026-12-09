@@ -9,6 +9,12 @@ Designed for the **MPC Live III / MPC XL** (64-bit). It also builds for the 32-b
 
 ![Warpline on the MPC](docs/screenshots/warpline.png)
 
+**New in 1.5.0:** load any WAV on your SD card into an oscillator (**BROWSE SD CARD** in the TABLES menus); samples are
+imported by pitch, one real cycle per frame, with smooth loops. 140 new patches for house, DnB / jungle, UK garage and breakcore
+(659 in all), and a **Breakcore** genre in the GENRE menu. A **BIG** button next to the Warpline name switches every page to a
+larger layout, one section at a time. Tap a header chip again to close its panel, and tap TYPE or PATCH again to close the
+browser. Every CLOSE button is now red so it stands out. The skin needs about 30 % less memory.
+
 **New in 1.4.0:** **CHORD** mode (one pad plays a whole chord, 13 chord types and 5 voicings, also into the arp), a **RANDOM**
 patch button, a CPU mark on every factory patch with a **LIGHT** list filter for older MPCs, the patch's own **macro names** on the
 macro knobs, **your own WAV wavetables** in the TABLES menus, pad pressure that opens the filter on every factory patch, and an
@@ -40,7 +46,7 @@ Download from the [Releases](https://github.com/CLVRK3/warpline-mpc/releases) pa
   `Warpline-X.Y.Z-mpc-armv7.zip` (older Gen1 MPCs), each with its own `INSTALL.md`; or install Warpline from the
   [Open MPC catalog](https://open-mpc.github.io/).
 
-The 519 factory patches are included in the plugin folder. To add your own patches or banks, see
+The 659 factory patches are included in the plugin folder. To add your own patches or banks, see
 [Installing preset banks](#installing-preset-banks-vitalbank-and-vital) below.
 
 ## Build and install from source
@@ -158,9 +164,16 @@ The four macro knobs (on F1 MAIN and F4 ENV/MAC) are captioned with the loaded p
 whose maker named them "Cutoff" or "Wobble" shows those names. Factory patches use TONE, MOTION, GRIT and SPACE. Unnamed macros
 show MACRO 1-4.
 
+## BIG layout
+Tap **BIG** (next to the Warpline name) to switch to larger controls. Each page then shows one section at a time with
+bigger knobs, values and boxes; the row of tabs under the header picks the section (on F1 MAIN: OSC 1, OSC 2, OSC 3,
+FILTER 1, MACROS). The Q-Links control the same knobs as in the normal layout. Tap **BIG** again to go back.
+
 ## Header chips: ARP, GRAINZ, MOD
 The three chips at the top of every page show what each section is doing (for example `UP/DN 1/8`, `MIX 50%`, `3 SLOTS`).
-Tap a chip to open its full-screen panel and tap **CLOSE** to go back. Only one panel (or the browser) is open at a time.
+Tap a chip to open its full-screen panel. To go back, tap the red **CLOSE** button or tap the same chip again (while its panel is open
+the chip has a red outline and a red ✕). Only one panel (or the browser) is open at a time. The browser works the same way: tap TYPE or
+PATCH to open it, and tap either again or **CLOSE** to go back.
 
 ### Arpeggiator (ARP)
 ![The arpeggiator](docs/screenshots/warpline-arp.png)
@@ -247,8 +260,20 @@ Tap one to use it; the menu closes. CLOSE leaves it as it was. The tables:
 MPC. In each TABLES menu, the **YOUR WAVS** arrows at the top step through them; the name of the picked table shows between them.
 Serum-style wavetables work as they are: back-to-back cycles of 2048 samples (the `clm` marker in the file, if there is one, gives
 the cycle length), up to 256 frames, any bit depth, mono or stereo (the left channel is used). A file under 4096 samples is read as
-one single cycle. Keep the files where they are: a project remembers the pick by its place in the list, so adding or removing files
-can move it to another table. The picture above the oscillator stays empty for your own tables.
+one single cycle. Any other sound, like a sample, becomes a table too (since 1.5): if it has a clear pitch (a vocal, an
+instrument, a synth note) each frame is one real cycle of it, found by its pitch, so it keeps its character; otherwise (drums,
+noise) it is cut into 2048-sample slices. Either way the cycles are cross-faded where they loop, so there is no click or buzz,
+and WT POS moves through the sound. The picture above the oscillator shows YOUR WAV for your own tables (since 1.5).
+
+**Any WAV on your card (since 1.5):** tap **BROWSE SD CARD** in a TABLES menu. It opens on the drive Warpline is on; tap a
+folder to open it, **BACK** to go up (as far as the list of drives, so you can switch to a USB stick or the internal drive),
+**PREV** / **NEXT** to page through a long folder, and a WAV to load it into that oscillator. The menu stays open so you can try
+one after another; **NOW** at the top shows what the oscillator plays. A WAV can be up to 16 MB. Up to 64 WAVs per session
+(the Wavetables folder counts towards it); reload the plugin to start again. An oscillator playing your own WAV shows a
+**YOUR WAV** picture. **WAV BARS** (in the SD card menu, experimental) draws the WAV's real shape at the current WT POS as
+bars instead (MAIN and OSC pages, and BIG). Projects remember each oscillator's WAV by its file,
+so keep the files where they are (since 1.5 this also holds for the Wavetables folder: adding files no longer
+moves a pick).
 
 The picture above the knobs follows the pick. Loading another patch puts all three back to Patch, except **Init**, which starts
 OSC 1 on Basic Shapes. Picks are saved with the project. Saving a patch from Warpline stores the picked table in it. The tables
@@ -272,7 +297,8 @@ are generated by Warpline (no samples) and take a moment to build, so the sound 
   line), so they survive updates and work in every project.
 - **Genre (1.2):** tap **GENRE** (at the top of the browser, or next to TYPE on the PATCH page) for a menu of big tiles: All,
   Trap / Rage, Hip-Hop, R&B / Soul, EDM, House / Techno, Pop, Synthwave / Retro, Ambient / Cinematic, Lo-Fi / Chill, UK Garage
-  and DnB / Jungle (the last two since 1.3). A pick
+  and DnB / Jungle (the last two since 1.3) and Breakcore (since 1.5). Opened from the browser, the menu goes back to the
+  browser when you pick or close it. A pick
   filters the lists and the arrows, together with TYPE, search and SHOW. A patch can be in several genres. To give your own
   patches genres, make `<drive>/Warpline/Genres.txt` with one line per patch: `<file name>|<genre>,<genre>`, for example
   `My Bass.vital|Trap / Rage,Hip-Hop` (the genre names as above, any capitals). Patches without a line only show under All.
@@ -287,9 +313,18 @@ are generated by Warpline (no samples) and take a moment to build, so the sound 
 - The MPC's own double-tap menus show plugin lists without any text, so Warpline does not use them. The arrows, the data wheel
   on the big PATCH box, Q-Link 1 and the MPC's preset list (every patch is a program) also change patches.
 
-## Factory patches (519)
-Init plus 519 patches in 14 types (at least 10 of each). They use about 135 different wavetables from more than 50 wavetable families, 7 of
+## Factory patches (659)
+Init plus 659 patches in 14 types (at least 10 of each). They use about 135 different wavetables from more than 50 wavetable families, 7 of
 Vital's 8 filter models, mono/legato and poly voicing, oscillator warps, spectral morphs, and tempo-synced LFOs, gates and random modulation.
+
+**New in 1.5:** 140 patches. **House / techno** (36: deep house and dub techno chords, 90s piano house, organ
+stabs, jackin', rumble, disco octave and donk basses, 303-style acid lines, Detroit strings, plucks, bleeps, vox chops),
+**DnB / jungle** (36: neurofunk and halftime basses, rolling reeses, subs, liquid keys, pads and choirs, amen-era rave and
+organ stabs, ragga lead, soundboy siren, rewind FX), **UK garage** (32: Niche and 4x4 organ basses, bassline wobbles and
+talkers, glide subs, Rhodes, organ and brass stabs, vowel chops, pads, leads, riser) and **breakcore** (36: gabber and speedcore kicks,
+crushed snare and glitch hits, bitcrushed and downsampled basses, a stutter sub, screaming FM, chiptune, hoover and glitch-stutter leads,
+rave and orchestra stabs, sad strings, broken music box, tape pads, noise and meltdown FX). Breakcore is a new genre; it also
+lists the older hoovers, rave stabs and glitch patches.
 
 **New in 1.3:** 125 patches for **UK garage** (50: organ basses, glide subs, speed garage and bassline wobbles,
 M1-style piano and organ stabs, vocal chops, pads, plucks and leads), **drum and bass** (50: reeses, neuro and jump-up

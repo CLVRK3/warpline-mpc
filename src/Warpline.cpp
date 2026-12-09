@@ -200,9 +200,11 @@ constexpr int kNumGrainModes = 5;
 const char* const kGrainSync[Granulator::kNumSyncRates] = { "Free", "1/4", "1/8", "1/16", "1/32", "1/8 T", "1/16 T" };
 // The overlay panels (Panel parameter).
 const char* const kPanels[] = { "Closed", "Arp", "Granulator", "Mod 1-8", "Mod 9-16", "LFOs", "Gen", "Osc1 Tables",
-                                "Osc2 Tables", "Osc3 Tables", "Genres" };
+                                "Osc2 Tables", "Osc3 Tables", "Genres", "Osc1 Files", "Osc2 Files", "Osc3 Files" };   // Files: 1.5
 enum PanelId { kPanelClosed = 0, kPanelArp, kPanelGrain, kPanelMod1, kPanelMod2, kPanelLfo, kPanelGen, kPanelTables1,
-               kPanelGenres = kPanelTables1 + 3, kNumPanels };
+               kPanelGenres = kPanelTables1 + 3, kPanelFiles1, kNumPanels = kPanelFiles1 + 3 };
+constexpr int kFileRows = 8;   // 1.5: rows of the SD card browser (FILES panel)
+constexpr int kWaveBars = 32;  // 1.5 (experimental): bars that draw the shape of your own WAV in the oscillator display
 // 1.2: the oscillator wavetable picker (VitalCore::Table order).
 const char* const kTables[] = { "Patch", "Basic Shapes", "Sine", "Triangle", "Saw", "Square", "PWM", "Harmonics",
                                 "Formant", "Sync" };
@@ -254,7 +256,7 @@ constexpr size_t kMaxUserTables = 64;
 
 // 1.2 GENRE picker. Index 0 = all; the names are the ones Genres.txt uses (tools/genres.py).
 const char* const kGenres[] = { "All", "Trap / Rage", "Hip-Hop", "R&B / Soul", "EDM", "House / Techno", "Pop",
-                                "Synthwave / Retro", "Ambient / Cinematic", "Lo-Fi / Chill", "UK Garage", "DnB / Jungle" };   // last two: 1.3
+                                "Synthwave / Retro", "Ambient / Cinematic", "Lo-Fi / Chill", "UK Garage", "DnB / Jungle", "Breakcore" };   // UK Garage, DnB / Jungle: 1.3; Breakcore: 1.5
 constexpr int kNumGenres = sizeof(kGenres) / sizeof(kGenres[0]);
 
 // 1.4 chord mode: intervals from the played note (-1 ends a chord).
@@ -1261,6 +1263,23 @@ class Warpline : public mpc::Plugin {
         const uint8_t* q = reinterpret_cast<const uint8_t*>(&v);
         out.insert(out.end(), q, q + 4);
       }
+      // 1.5: the WAV file behind each oscillator's table, so a project finds it again when the list of WAVs differs
+      // (files added to the Wavetables folder, or ones picked from the SD card browser). Older versions stop reading
+      // before this. "WTB1", then per oscillator: u32 length, path ("" = a built-in table).
+      if (table_first_index_ >= 0) {
+        out.insert(out.end(), { 'W', 'T', 'B', '1' });
+        for (int o = 0; o < VitalCore::kNumOscillators; ++o) {
+          int id = getInt(table_first_index_ + o) - kNumTables;
+          std::string p;
+          {
+            std::lock_guard<std::mutex> lock(user_table_mutex_);
+            if (id >= 0 && id < static_cast<int>(user_tables_.size()))
+              p = user_tables_[id].path;
+          }
+          put32(static_cast<uint32_t>(p.size()));
+          out.insert(out.end(), p.begin(), p.end());
+        }
+      }
     }
 
     void loadExtraState(const uint8_t* data, size_t size) override {
@@ -1285,6 +1304,24 @@ class Warpline : public mpc::Plugin {
       if (!get32(n) || pos + static_cast<size_t>(n) * 4 > size) return;
       std::vector<float> values(n);
       std::memcpy(values.data(), data + pos, static_cast<size_t>(n) * 4);
+      pos += static_cast<size_t>(n) * 4;
+      // 1.5: the WAVs behind the tables, by path (see saveExtraState).
+      if (pos + 4 <= size && std::memcmp(data + pos, "WTB1", 4) == 0 && table_first_index_ >= 0) {
+        pos += 4;
+        for (int o = 0; o < VitalCore::kNumOscillators; ++o) {
+          uint32_t plen = 0;
+          if (!get32(plen) || pos + plen > size) break;
+          std::string wav(reinterpret_cast<const char*>(data + pos), plen);
+          pos += plen;
+          int t = table_first_index_ + o;
+          if (wav.empty() || static_cast<uint32_t>(t) >= n) continue;
+          int id = userTableFor(wav);   // a file that's gone: the table falls back to the patch's own
+          if (id >= 0) {
+            values[t] = param(t).toNormalised(static_cast<float>(kNumTables + id));
+            set(t, static_cast<float>(kNumTables + id));   // the patch load below applies the tables
+          }
+        }
+      }
 
       // The Patch parameter's saved value is authoritative (a load may have been pending when the
       // project was saved); the saved patch text is what gets loaded, so nothing is re-read from disk.
@@ -1480,8 +1517,17 @@ class Warpline : public mpc::Plugin {
           if (user_tables_.size() < kMaxUserTables)
             user_tables_.push_back(std::move(t));
       };
+      user_tables_.reserve(kMaxUserTables);   // 1.5: the browser adds to it while others read: never reallocate
       if (parent.filename() == "VST2 Plugins" || parent.filename() == "Synths")
         scan_tables(parent.parent_path() / "Warpline" / "Wavetables");
+      // 1.5: the SD card browser starts on this plugin's drive; Up goes as far as the folder of drives (/media).
+      if (parent.filename() == "VST2 Plugins" || parent.filename() == "Synths") {
+        file_root_ = parent.parent_path().generic_string();
+        fs::path drives = parent.parent_path().parent_path();
+        file_top_ = drives.filename() == "media" ? drives.generic_string() : file_root_;
+      }
+      if (const char* env = std::getenv("WARPLINE_FILE_ROOT"))
+        file_root_ = file_top_ = fs::path(env).generic_string();
       if (const char* env = std::getenv("WARPLINE_USER_TABLES"))
         scan_tables(fs::path(env));
     }
@@ -2236,6 +2282,40 @@ class Warpline : public mpc::Plugin {
       pressure_index_ = screen(mpc::floatParam("pressure_in", "Pressure In", 0.0f, 1.0f, 0.0f));
       // 1.4: the playing patch's name as text, for the PATCH boxes (live, unlike the skin's list, which needs an MPC restart).
       patch_name_index_ = screen(mpc::floatParam("patch_name", "Patch Name", 0.0f, 1.0f, 0.0f));
+      // 1.5: BIG layout (larger controls, one section of a page at a time) and the section it shows. Skin only.
+      big_index_ = screen(mpc::choiceParam("big_ui", "Big UI", { "Off", "On" }, 0));
+      screen(mpc::choiceParam("big_tab", "Big Tab", { "1", "2", "3", "4", "5" }, 0));
+      // 1.5: the picked table's name per oscillator (text only; the skin shows it over the TABLE boxes, since MPC reads
+      // a choice's names from the skin only at startup), and the SD card browser that loads any WAV into an oscillator.
+      for (int o = 0; o < VitalCore::kNumOscillators; ++o) {
+        std::string n = std::to_string(o + 1);
+        int index = screen(mpc::floatParam(("osc_" + n + "_table_name").c_str(), ("Osc" + n + " Table Name").c_str(), 0.0f, 1.0f, 0.0f));
+        if (o == 0) table_name_first_index_ = index;
+      }
+      file_path_index_ = screen(mpc::floatParam("file_path", "File Path", 0.0f, 1.0f, 0.0f));
+      file_info_index_ = screen(mpc::floatParam("file_info", "File Info", 0.0f, 1.0f, 0.0f));
+      file_up_index_ = screen(mpc::boolParam("file_up", "File Up", false));
+      screen(mpc::boolParam("file_page_up", "File Page Up", false));
+      screen(mpc::boolParam("file_page_down", "File Page Down", false));
+      for (int r = 0; r < kFileRows; ++r) {
+        std::string n = std::to_string(r + 1);
+        int index = screen(mpc::boolParam(("file_row_" + n).c_str(), ("File Row " + n).c_str(), false));
+        if (r == 0) file_row_first_index_ = index;
+      }
+      // Pictures for your own WAVs: OscN WAV says one is playing (the skin then shows the WAV picture), and, while WAV
+      // Bars is On (experimental), OscN Bar 1-32 draw its shape at the current WT POS (0.5 = the middle line).
+      for (int o = 0; o < VitalCore::kNumOscillators; ++o) {
+        std::string n = std::to_string(o + 1);
+        int index = screen(mpc::choiceParam(("osc_" + n + "_is_wav").c_str(), ("Osc" + n + " WAV").c_str(), { "No", "Yes" }, 0));
+        if (o == 0) osc_wav_first_index_ = index;
+      }
+      wave_bars_index_ = screen(mpc::choiceParam("wav_bars", "WAV Bars", { "Off", "On" }, 0));
+      for (int o = 0; o < VitalCore::kNumOscillators; ++o)
+        for (int b = 0; b < kWaveBars; ++b) {
+          std::string n = std::to_string(o + 1), m = std::to_string(b + 1);
+          int index = screen(mpc::floatParam(("osc_" + n + "_bar_" + m).c_str(), ("Osc" + n + " Bar " + m).c_str(), 0.0f, 1.0f, 0.5f));
+          if (o == 0 && b == 0) bar_first_index_ = index;
+        }
       suffix_.resize(numParams());
       suffix_[strum_index_] = " ms";
       signed_.resize(numParams(), false);
@@ -2293,25 +2373,259 @@ class Warpline : public mpc::Plugin {
         int id = t - kNumTables;   // 1.4: one of your own WAVs (a file that does not load falls back to the patch's)
         const wavtable::Table* table = userTable(id);
         if (table)
-          core_->setUserWavetable(o, id, table->samples, table->frame_size, user_tables_[id].name);
+          core_->setUserWavetable(o, id, table->samples, table->frame_size, tableName(t));
         else
           core_->setWavetable(o, VitalCore::kTablePatch);
       }
     }
 
     // Parsed WAV id, loading it the first time (nullptr if it does not load). Not the audio thread.
+    // The file is read outside the lock (1.5), so the screen's name texts never wait for a big WAV.
     const wavtable::Table* userTable(int id) {
-      if (id < 0 || id >= static_cast<int>(user_tables_.size()))
-        return nullptr;
-      std::lock_guard<std::mutex> lock(user_table_mutex_);
-      auto it = user_table_cache_.find(id);
-      if (it == user_table_cache_.end()) {
-        wavtable::Table t;
-        if (!wavtable::load(user_tables_[id].path, t))
-          t = wavtable::Table();
-        it = user_table_cache_.emplace(id, std::move(t)).first;
+      std::string path;
+      {
+        std::lock_guard<std::mutex> lock(user_table_mutex_);
+        if (id < 0 || id >= static_cast<int>(user_tables_.size()))
+          return nullptr;
+        auto it = user_table_cache_.find(id);
+        if (it != user_table_cache_.end())
+          return it->second.frame_size > 0 ? &it->second : nullptr;
+        path = user_tables_[id].path;
       }
+      wavtable::Table t;
+      if (!wavtable::load(path, t))
+        t = wavtable::Table();
+      std::lock_guard<std::mutex> lock(user_table_mutex_);
+      auto it = user_table_cache_.emplace(id, std::move(t)).first;   // map nodes never move: the pointer stays good
       return it->second.frame_size > 0 ? &it->second : nullptr;
+    }
+
+    // ----- 1.5: table names and the SD card browser ------------------------------------------
+    // The text shown for a table choice: a built-in table's name, or a WAV's.
+    std::string tableName(int t) {
+      if (t < kNumTables)
+        return t >= 0 ? std::string(kTables[t]) : std::string();
+      std::lock_guard<std::mutex> lock(user_table_mutex_);
+      size_t id = static_cast<size_t>(t - kNumTables);
+      return id < user_tables_.size() ? user_tables_[id].name : "WAV " + std::to_string(id + 1);
+    }
+
+    int userTableCount() {
+      std::lock_guard<std::mutex> lock(user_table_mutex_);
+      return static_cast<int>(user_tables_.size());
+    }
+
+    // The index of the WAV at path in user_tables_, adding it if it is new (-1 when the list is full).
+    int userTableFor(const std::string& path) {
+      std::lock_guard<std::mutex> lock(user_table_mutex_);
+      for (size_t i = 0; i < user_tables_.size(); ++i)
+        if (user_tables_[i].path == path)
+          return static_cast<int>(i);
+      if (user_tables_.size() >= kMaxUserTables)
+        return -1;
+      user_tables_.push_back({ trimName(fs::path(path).stem().string(), 24), path });   // capacity reserved: no move
+      return static_cast<int>(user_tables_.size()) - 1;
+    }
+
+    // Worker: OscN WAV follows the table pick; while WAV Bars is On, the bars show the WAV's frame at the shown WT POS
+    // (the Live View value, which is the knob's when Live View is off). Only changed bars are sent.
+    void updateWaveBars() {
+      if (osc_wav_first_index_ < 0)
+        return;
+      bool bars_on = getInt(wave_bars_index_) != 0;
+      for (int o = 0; o < VitalCore::kNumOscillators; ++o) {
+        int id = getInt(table_first_index_ + o) - kNumTables;
+        float is_wav = id >= 0 ? 1.0f : 0.0f;
+        int flag = osc_wav_first_index_ + o;
+        if (getNormalised(flag) != is_wav) {
+          setNormalised(flag, is_wav);
+          notifyHostParameterChanged(flag);
+        }
+        const wavtable::Table* table = (bars_on && id >= 0) ? userTable(id) : nullptr;
+        int frame = -1;
+        if (table) {
+          int frames = static_cast<int>(table->samples.size() / static_cast<size_t>(table->frame_size));
+          static const char* const kFrame[] = { "osc_1_wave_frame", "osc_2_wave_frame", "osc_3_wave_frame" };
+          float pos = live_first_index_ >= 0 ? getNormalised(live_first_index_ + o) : getNormalised(exposedIndex(kFrame[o]));
+          frame = std::clamp(static_cast<int>(std::lround(pos * (frames - 1))), 0, std::max(0, frames - 1));
+        }
+        int key = table ? id * 1000 + frame : -1;
+        if (key == bars_drawn_[o])
+          continue;
+        bars_drawn_[o] = key;
+        for (int b = 0; b < kWaveBars; ++b) {
+          float v = 0.5f;
+          if (table) {   // the sample at the middle of the bar's slice of the cycle
+            size_t at = static_cast<size_t>(frame) * table->frame_size +
+                        static_cast<size_t>((b + 0.5f) * table->frame_size / kWaveBars);
+            v = std::clamp(0.5f + 0.5f * table->samples[at], 0.0f, 1.0f);
+          }
+          int index = bar_first_index_ + o * kWaveBars + b;
+          if (std::fabs(v - getNormalised(index)) < 0.25f / 32.0f)
+            continue;
+          setNormalised(index, v);
+          notifyHostParameterChanged(index);
+        }
+      }
+    }
+
+    void reopenBrowser() {
+      if (browser_index_ < 0)
+        return;
+      setNormalised(browser_index_, 1.0f);
+      notifyHostParameterChanged(browser_index_);
+    }
+
+    // Worker: the Table Name params follow the Osc Table params (their value is the table's, so MPC redraws on a change).
+    void updateTableNames() {
+      if (table_name_first_index_ < 0)
+        return;
+      for (int o = 0; o < VitalCore::kNumOscillators; ++o) {
+        float v = getNormalised(table_first_index_ + o);
+        int index = table_name_first_index_ + o;
+        if (std::fabs(v - getNormalised(index)) > 1e-6f) {
+          setNormalised(index, v);
+          notifyHostParameterChanged(index);
+        }
+      }
+    }
+
+    bool formatFiles(int index, std::string& out) {
+      if (table_name_first_index_ < 0)
+        return false;
+      if (index >= table_name_first_index_ && index < table_name_first_index_ + VitalCore::kNumOscillators) {
+        out = tableName(getInt(table_first_index_ + (index - table_name_first_index_)));
+        return true;
+      }
+      if (index == file_path_index_ || index == file_info_index_ ||
+          (index >= file_row_first_index_ && index < file_row_first_index_ + kFileRows)) {
+        std::lock_guard<std::mutex> lock(file_mutex_);
+        if (index == file_path_index_) {
+          out = folderLabel(file_dir_);
+        } else if (index == file_info_index_) {
+          if (!file_note_.empty()) {
+            out = file_note_;
+          } else {
+            int n = static_cast<int>(file_entries_.size());
+            out = n == 0 ? std::string("No folders or WAVs here")
+                         : std::to_string(file_top_row_ + 1) + "-" + std::to_string(std::min(n, file_top_row_ + kFileRows)) +
+                               " of " + std::to_string(n);
+          }
+        } else {
+          size_t e = static_cast<size_t>(file_top_row_ + (index - file_row_first_index_));
+          out = e < file_entries_.size() ? (file_entries_[e].dir ? trimName(file_entries_[e].name, 27) + "  /" : trimName(file_entries_[e].name, 31)) : "";
+        }
+        return true;
+      }
+      return false;
+    }
+
+    // "MPC SD / Samples / Drums": the last three parts of a folder, from the drive down.
+    std::string folderLabel(const std::string& dir) const {
+      if (dir.empty() || dir == file_top_)
+        return "DRIVES";
+      std::vector<std::string> parts;
+      fs::path p(dir), top(file_top_);
+      for (; !p.empty() && p != top && p != p.root_path(); p = p.parent_path())
+        parts.push_back(p.filename().string());
+      std::string out;
+      size_t shown = std::min<size_t>(parts.size(), 3);
+      if (parts.size() > shown)
+        out = "... / ";
+      for (size_t i = shown; i-- > 0;)
+        out += parts[i] + (i ? " / " : "");
+      if (out.size() > 31)   // keep the end (the folder you are in) when it is too long
+        out = "..." + out.substr(out.size() - 28);
+      return out;
+    }
+
+    // Folders first, then .wav files, each sorted by name. Hidden entries are left out. Caller holds file_mutex_.
+    void listFolderLocked(std::string dir) {   // by value: callers pass an entry of file_entries_, which this clears
+      file_dir_ = dir;
+      file_entries_.clear();
+      file_top_row_ = 0;
+      file_note_.clear();
+      std::error_code ec;
+      std::vector<FileEntry> dirs, wavs;
+      for (fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end; it != end && !ec; it.increment(ec)) {
+        std::string name = it->path().filename().string();
+        if (name.empty() || name[0] == '.' || name == "System Volume Information")
+          continue;
+        std::error_code ec2;
+        if (it->is_directory(ec2))
+          dirs.push_back({ name, it->path().generic_string(), true });
+        else if (lowerCase(it->path().extension().string()) == ".wav")
+          wavs.push_back({ it->path().stem().string(), it->path().generic_string(), false });
+        if (dirs.size() + wavs.size() >= 4000)
+          break;
+      }
+      if (ec)
+        file_note_ = "Can't open this folder";
+      auto by_name = [](const FileEntry& a, const FileEntry& b) { return lowerCase(a.name) < lowerCase(b.name); };
+      std::sort(dirs.begin(), dirs.end(), by_name);
+      std::sort(wavs.begin(), wavs.end(), by_name);
+      file_entries_ = std::move(dirs);
+      file_entries_.insert(file_entries_.end(), wavs.begin(), wavs.end());
+    }
+
+    // Worker: one browser command (a row, up, page, or the panel opening).
+    void serviceFiles() {
+      int cmd = file_cmd_.exchange(-1);
+      if (cmd < 0 || file_path_index_ < 0)
+        return;
+      int osc = getInt(panel_index_) - kPanelFiles1;
+      std::string load;
+      {
+        std::lock_guard<std::mutex> lock(file_mutex_);
+        if (cmd == kFileOpen && file_top_.empty()) {
+          file_note_ = "No drive found";   // not in VST2 Plugins or Synths on a drive (and no WARPLINE_FILE_ROOT)
+        } else if (cmd == kFileOpen) {
+          if (file_dir_.empty() || !fs::is_directory(file_dir_))
+            listFolderLocked(file_root_.empty() ? file_top_ : file_root_);
+          else
+            listFolderLocked(file_dir_);   // re-read: the card may have changed
+        } else if (cmd == kFileUp) {
+          fs::path p(file_dir_);
+          if (!file_dir_.empty() && file_dir_ != file_top_ && p.has_parent_path() && p.parent_path() != p)
+            listFolderLocked(p.parent_path().generic_string());
+        } else if (cmd == kFilePageUp || cmd == kFilePageDown) {
+          int n = static_cast<int>(file_entries_.size());
+          int top = file_top_row_ + (cmd == kFilePageDown ? kFileRows : -kFileRows);
+          file_top_row_ = std::max(0, std::min(top, std::max(0, n - kFileRows)));
+        } else if (cmd >= 0 && cmd < kFileRows) {
+          size_t e = static_cast<size_t>(file_top_row_ + cmd);
+          if (e < file_entries_.size()) {
+            if (file_entries_[e].dir)
+              listFolderLocked(file_entries_[e].path);
+            else
+              load = file_entries_[e].path;
+          }
+        }
+      }
+      if (!load.empty() && osc >= 0 && osc < VitalCore::kNumOscillators) {
+        int id = userTableFor(load);
+        std::string note;
+        if (id < 0) {
+          note = "64 WAVs max: reload plugin";   // texts: 31 characters at most (the VST string size)
+        } else if (!userTable(id)) {
+          note = "Can't read it (not a WAV?)";
+        } else {
+          int t = table_first_index_ + osc;
+          set(t, static_cast<float>(kNumTables + id));
+          notifyHostParameterChanged(t);
+          tables_dirty_.store(true);
+          note = "Loaded into OSC " + std::to_string(osc + 1);
+        }
+        std::lock_guard<std::mutex> lock(file_mutex_);
+        file_note_ = note;
+      }
+      // New values for the text params, so MPC asks for their text again.
+      ++file_tick_;
+      for (int index : { file_path_index_, file_info_index_ }) {
+        setNormalised(index, (file_tick_ % 97) / 96.0f);
+        notifyHostParameterChanged(index);
+      }
+      display_dirty_.store(true);
     }
 
     // Before pausing the audio: read the picked WAVs, so the pause is only as long as building the table.
@@ -2453,8 +2767,26 @@ class Warpline : public mpc::Plugin {
         return true;
       }
       if (index == chord_index_ + 1 || index == engine_thread_index_ || index == strum_index_ || index == strum_index_ + 1 ||
-          index == pressure_index_ || index == patch_name_index_)
-        return true;   // read where they are used
+          index == pressure_index_ || index == patch_name_index_ || (big_index_ >= 0 && (index == big_index_ || index == big_index_ + 1)))
+        return true;   // read where they are used (Big UI / Big Tab: the skin only)
+      if (table_name_first_index_ >= 0) {   // 1.5: table names and the SD card browser
+        if ((index >= table_name_first_index_ && index < table_name_first_index_ + VitalCore::kNumOscillators) ||
+            index == file_path_index_ || index == file_info_index_ ||
+            (osc_wav_first_index_ >= 0 && index >= osc_wav_first_index_ && index < bar_first_index_ + VitalCore::kNumOscillators * kWaveBars))
+          return true;   // display only (WAV Bars too: the worker reads it)
+        int cmd = -1;
+        if (index == file_up_index_) cmd = kFileUp;
+        else if (index == file_up_index_ + 1) cmd = kFilePageUp;
+        else if (index == file_up_index_ + 2) cmd = kFilePageDown;
+        else if (index >= file_row_first_index_ && index < file_row_first_index_ + kFileRows) cmd = index - file_row_first_index_;
+        if (cmd >= 0) {
+          momentary(index, plain, [this, cmd] {
+            file_cmd_.store(cmd);
+            worker_cv_.notify_all();
+          });
+          return true;
+        }
+      }
       if (index == random_index_) {
         momentary(index, plain, [this] {
           std::vector<int> list = filteredPatches();
@@ -2473,7 +2805,7 @@ class Warpline : public mpc::Plugin {
         int o = (index - wav_step_first_index_) / 2;
         int dir = (index - wav_step_first_index_) % 2 ? 1 : -1;
         momentary(index, plain, [this, o, dir] {
-          int count = static_cast<int>(user_tables_.size());
+          int count = userTableCount();
           if (count == 0)
             return;
           int t = table_first_index_ + o;
@@ -2576,9 +2908,21 @@ class Warpline : public mpc::Plugin {
         return;
       }
       if (index == panel_index_) {
+        int p = static_cast<int>(std::lround(plain));
+        // 1.5: the GENRE menu opened from the browser goes back to the browser when it closes (a pick or CLOSE).
+        if (p == kPanelGenres)
+          genre_from_browser_.store(getInt(browser_index_) != 0);
+        else if (p == kPanelClosed && genre_from_browser_.exchange(false))
+          reopenBrowser();
+        else
+          genre_from_browser_.store(false);
         if (plain > 0.5f && getInt(browser_index_) != 0) {
           setNormalised(browser_index_, 0.0f);
           notifyHostParameterChanged(browser_index_);
+        }
+        if (p >= kPanelFiles1 && p < kPanelFiles1 + VitalCore::kNumOscillators) {   // 1.5: the SD card browser opens
+          file_cmd_.store(kFileOpen);
+          worker_cv_.notify_all();
         }
         return;
       }
@@ -2628,6 +2972,8 @@ class Warpline : public mpc::Plugin {
     }
 
     bool formatValueV11(int index, float plain, std::string& out) {
+      if (formatFiles(index, out))
+        return true;
       if (index == patch_name_index_ && patch_name_index_ >= 0) {
         int count = static_cast<int>(param(kPatch).choices.size());
         int k = static_cast<int>(std::lround(plain * std::max(1, count - 1)));
@@ -2855,11 +3201,16 @@ class Warpline : public mpc::Plugin {
         applyTablesLocked();
         paused_.store(false);
       }
+      serviceFiles();
+      updateTableNames();
+      updateWaveBars();
       if (close_tables_menu_.exchange(false)) {
         int p = getInt(panel_index_);
         if ((p >= kPanelTables1 && p < kPanelTables1 + VitalCore::kNumOscillators) || p == kPanelGenres) {
           set(panel_index_, static_cast<float>(kPanelClosed));
           notifyHostParameterChanged(panel_index_);
+          if (p == kPanelGenres && genre_from_browser_.exchange(false))
+            reopenBrowser();
         }
       }
       updateUserMarks();
@@ -3110,6 +3461,20 @@ class Warpline : public mpc::Plugin {
     // ----- 1.4 -----
     int list_cpu_first_index_ = -1, chord_index_ = -1, random_index_ = -1, macro_name_first_index_ = -1;
     int wav_step_first_index_ = -1, engine_thread_index_ = -1, strum_index_ = -1, pressure_index_ = -1, patch_name_index_ = -1;
+    int big_index_ = -1;
+    // 1.5 SD card browser. file_cmd_: a row (0..kFileRows-1) or one of the kFile* commands, done by the worker.
+    struct FileEntry { std::string name; std::string path; bool dir = false; };
+    static constexpr int kFileUp = 100, kFilePageUp = 101, kFilePageDown = 102, kFileOpen = 103;
+    int table_name_first_index_ = -1, file_path_index_ = -1, file_info_index_ = -1, file_up_index_ = -1, file_row_first_index_ = -1;
+    std::atomic<int> file_cmd_{ -1 };
+    std::atomic<bool> genre_from_browser_{ false };   // the GENRE menu was opened from the browser
+    int osc_wav_first_index_ = -1, wave_bars_index_ = -1, bar_first_index_ = -1;
+    std::array<int, 3> bars_drawn_{ { -1, -1, -1 } };   // per oscillator: table id * 1000 + frame last drawn (-1 = flat)
+    mutable std::mutex file_mutex_;
+    std::string file_dir_, file_root_, file_top_, file_note_;   // current folder, the start folder, the highest folder
+    std::vector<FileEntry> file_entries_;
+    int file_top_row_ = 0;
+    uint32_t file_tick_ = 0;   // changes the text params' values so MPC redraws them
     // Strum: chord notes waiting to start (render side).
     struct PendingNote { int note; float velocity; int channel; int root; int64_t wait; };
     static constexpr int kMaxPending = 64;
