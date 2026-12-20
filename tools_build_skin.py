@@ -772,12 +772,19 @@ def comp_row_drag(w, h, gap, colour, size):
     return key
 
 
-def comp_button(on_img, off_img, button_id, group_size, w, h):
-    """A plain button (no focus) that sets its parameter to choice button_id of group_size."""
-    key = f"btn_{on_img}_{off_img}_{button_id}of{group_size}"
+def comp_button(on_img, off_img, button_id, group_size, w, h, hide_qlinks=False):
+    """A plain button (no focus) that sets its parameter to choice button_id of group_size. hide_qlinks (1.6): a
+    version-4 component with hideQLinkBounds, so MPC draws no Q-Link column highlight while it is shown (used for
+    the full-screen blockers of the panels, the browser and BIG, which cover the page's Q-Link columns)."""
+    key = f"btn_{on_img}_{off_img}_{button_id}of{group_size}" + ("_hq" if hide_qlinks else "")
     if key not in DEFS:
         kid = [G.entry("btn", "Button", G.button_data(on_img, off_img, button_id, group_size), f"0 0 {w} {h}", "No", "Show", "Always")]
-        DEFS[key] = G.component_definition([G.action("Mouse Down", "Q-Link", "Data", "")], kid, "00000000")
+        d = G.component_definition([G.action("Mouse Down", "Q-Link", "Data", "")], kid, "00000000")
+        if hide_qlinks:   # key order: version, actions, backgroundData, ignoreMousePresses, disableCoarseDataWheel, hideQLinkBounds, componentsData
+            pairs = [(k, 4 if k == "version" else v) for k, v in d]
+            at = [k for k, _ in pairs].index("componentsData")
+            d = G.Obj(pairs[:at] + [("hideQLinkBounds", True)] + pairs[at:])
+        DEFS[key] = d
     return key
 
 
@@ -951,7 +958,7 @@ def browser_overlay(p):
         d.line((KX - 12, 52, KX - 12, bh - 28), fill=BORDER)
         save(im, name)
     # Blocker: catches taps on empty parts of the browser so nothing underneath reacts (keeps it open).
-    p.add(comp_button(clear_img(bw, bh), clear_img(bw, bh), 1, 2, bw, bh), "Browser", f"0 {y0} {bw} {bh}", focusable=False, inv=inv)
+    p.add(comp_button(clear_img(bw, bh), clear_img(bw, bh), 1, 2, bw, bh, hide_qlinks=True), "Browser", f"0 {y0} {bw} {bh}", focusable=False, inv=inv)
     p.entries.append(G.entry("browser bg", "Image", G.obj(("version", 2), ("imageType", "Regular"), ("colour", "0"), ("image", name)),
                              f"0 {y0} {bw} {bh}", "No", "Hide", "Always", invalidating=inv))
     p.add(comp_button(close_img(150, 40), close_img(150, 40), 0, 2, 150, 40),
@@ -1526,6 +1533,13 @@ p.note(330, 214, "Data wheel or Q-Link 1 = every patch.", MUTED, 10)
 p.note(330, 228, "Arrows = next / previous of the chosen TYPE and GENRE.", MUTED, 10)
 p.add(comp_button(pill_img(104, 30, "violet", True, "RANDOM"), pill_img(104, 30, "violet", False, "RANDOM"), 1, 1, 104, 30),
       "Random Patch", "782 207 104 30", focusable=False)
+# 1.6: MPE opens Warpline's MPE page (sub-page 1 of PATCH, below). The lamp is lit while MPE is on.
+p.d.rounded_rectangle((664, 207, 774, 237), 15, fill=(19, 22, 26), outline=(58, 66, 77), width=1)
+spaced(p.d, (694, 214), "MPE", font(12, "Bold", display=True), TEXT, spacing=2)
+p.d.line((750, 218, 756, 224, 750, 230), fill=MUTED, width=2)
+p.strip(led_strip(14, "mint"), "674 215 14 14", 2, "MPE On", inv=[panel_on(0)] + p.gate)
+p.entries.append(G.entry("MPE page", "Button", G.button_data(clear_img(118, 38), clear_img(118, 38), 1, 2), "660 203 118 38",
+                         "No", "Hide", "Always", remap=[("Data", "CurrentSubTab")], invalidating=[panel_on(0)] + p.gate))
 # status
 p.d.rounded_rectangle((322, 248, 600, 330), 10, fill=(17, 20, 24), outline=(38, 43, 51))
 spaced(p.d, (336, 258), "LOAD STATUS", font(10, "SemiBold"), MUTED, spacing=1.5)
@@ -1554,6 +1568,70 @@ patch_list(p, 922, 116, 332, 54, 9, 19.0, drag="List Drag Page")
 PAGES.append(p)
 
 
+# ============================================================================================ 1.6 MPE (F6, page 2)
+# Warpline's own MPE page (the SDK build leaves a skin with an "MPE" tab alone). The SDK's generated page uses MPC
+# menu boxes for Channels and Bend Range, and the MPC's menu overlay opens empty for VST2 plugins (seen on the user's
+# Live III with MPC 3.11, 2026-12-17; NOTES.md 2026-09-24), so they could not be changed. Here every setting is a
+# button you tap, and Q-Links 1-8 turn them. Opened by the MPE button on PATCH; BACK returns. No BIG layout.
+def bend_button(p, k, x, y, w=58, h=34):
+    p.add(comp_button(pill_img(w, h, "mint", True, str(k), r=7), pill_img(w, h, "mint", False, str(k), r=7), k, 97, w, h),
+          "MPE Bend Range", f"{x} {y} {w} {h}", focusable=False)
+
+
+p = Page("MPE", "MPE · PER-NOTE EXPRESSION", 5, 1)
+p.gate = []
+# left: MIDI settings
+p.panel((16, 76, 636, 612))
+p.heading(30, 88, "MIDI SETTINGS", "mint")
+p.qbound(0, (20, 112, 632, 462)); p.qbound(1, (20, 478, 632, 556))
+spaced(p.d, (30, 126), "MPE", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.toggle("MPE On", 30, 142, "mint", w=120, h=40, label="MPE ON", group=(0, 0))
+p.note(166, 162, "Also on when you turn MPE on for the track in the MPC.", MUTED, 11)
+spaced(p.d, (30, 202), "ZONE", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.seg("MPE Zone", 30, 218, ["LOWER", "UPPER"], "mint", 120, 36, 8, group=(0, 1))
+p.note(290, 236, "Lower: master channel 1.  Upper: master channel 16.", MUTED, 11)
+spaced(p.d, (30, 276), "NOTE CHANNELS", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.seg("MPE Channels", 30, 292, [str(c) for c in range(1, 16)], "mint", 34, 34, 5, group=(0, 2))
+spaced(p.d, (30, 350), "PITCH BEND RANGE (SEMITONES)", font(10, "SemiBold"), MUTED, spacing=1.5)
+for i, k in enumerate([1, 2, 3, 7, 12, 24, 48, 96]):
+    bend_button(p, k, 30 + i * 66, 366)
+p.d.rounded_rectangle((30, 412, 170, 446), 7, fill=(17, 20, 24), outline=(46, 52, 61))
+p.value_label("MPE Bend Range", "30 412 140 34", argb(ACC["mint"]), 17.0)
+p.note(186, 430, "Q-Link 4 sets any value from 0 to 96.  The default is 48.", MUTED, 11)
+p.slot("MPE Bend Range", (0, 3))
+p.d.line((30, 470, 622, 470), fill=(38, 43, 51))
+spaced(p.d, (30, 488), "PARAM LOCK", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.toggle("MPE Parameter Lock", 30, 506, "amber", w=120, h=36, label="LOCK", group=(1, 0))
+p.note(166, 524, "Keeps these settings when a project or patch loads.", MUTED, 11)
+# right: performance
+p.panel((648, 76, 1264, 612))
+p.heading(662, 88, "PERFORMANCE", "violet")
+p.qbound(2, (652, 112, 1260, 276)); p.qbound(3, (652, 280, 1260, 350))
+spaced(p.d, (662, 126), "PRESS", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.toggle("MPE Press On", 662, 142, "violet", w=120, h=40, label="PRESS", group=(2, 0))
+p.note(798, 156, "Each note's own pressure, to Vital's aftertouch.", MUTED, 11)
+p.note(798, 172, "Factory patches: it opens the filter.", MUTED, 11)
+spaced(p.d, (662, 202), "SLIDE", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.toggle("MPE Slide On", 662, 218, "violet", w=120, h=40, label="SLIDE", group=(2, 1))
+p.note(798, 232, "Each note's own slide (CC 74), to Vital's slide.", MUTED, 11)
+p.note(798, 248, "Factory patches: it moves OSC 1's wavetable.", MUTED, 11)
+spaced(p.d, (662, 288), "PARAM LOCK", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.toggle("MPE Perf Param Lock", 662, 304, "amber", w=120, h=36, label="LOCK", group=(3, 0))
+p.note(798, 322, "Keeps Press and Slide when a project or patch loads.", MUTED, 11)
+p.d.line((662, 360, 1250, 360), fill=(38, 43, 51))
+spaced(p.d, (662, 378), "MPE INPUT", font(10, "SemiBold"), MUTED, spacing=1.5)
+p.d.rounded_rectangle((662, 396, 900, 436), 8, fill=(17, 20, 24), outline=(46, 52, 61))
+p.value_label("Pressure In", "674 396 220 40", argb(ACC["coral"]), 17.0, "left verticallyCentred")
+p.note(916, 408, "CH = the last note's channel, P = press,", MUTED, 11)
+p.note(916, 424, "S = slide. CH stays 1: the MPC sends no MPE.", MUTED, 11)
+p.note(662, 470, "The MPC sends per-note expression only while MPE is on for the track", TEXT, 11)
+p.note(662, 486, "(in the MPC's own track settings). Turning it on there also turns on", MUTED, 11)
+p.note(662, 502, "MPE ON and LOCK here.", MUTED, 11)
+p.entries.append(G.entry("MPE back", "Button", G.button_data(pill_img(132, 40, "white", True, "BACK"), pill_img(132, 40, "white", False, "BACK"), 0, 2),
+                         "1118 556 132 40", "No", "Hide", "Always", remap=[("Data", "CurrentSubTab")], invalidating=[panel_on(0)]))
+PAGES.append(p)
+
+
 # ============================================================================================ 1.1 panels
 def panel_shell(p, k, title, acc, sub, art=None):
     """Full-screen panel below the header while Panel = k: blocker, background, title, CLOSE."""
@@ -1564,7 +1642,7 @@ def panel_shell(p, k, title, acc, sub, art=None):
         tw = spaced(d, (52, 20), title, font(15, "Bold", display=True), TEXT, spacing=3)
         if sub:
             spaced(d, (64 + tw, 23), sub, font(11, "Medium"), MUTED, spacing=1.5)
-    p.add(comp_button(clear_img(bw, bh), clear_img(bw, bh), k, NUM_PANELS, bw, bh), "Panel", f"0 {y0} {bw} {bh}", focusable=False, inv=inv)
+    p.add(comp_button(clear_img(bw, bh), clear_img(bw, bh), k, NUM_PANELS, bw, bh, hide_qlinks=True), "Panel", f"0 {y0} {bw} {bh}", focusable=False, inv=inv)
     if art:   # its own full background (the art is drawn on it)
         name = f"panel_bg_{k}.png"
         if name not in ASSETS:
@@ -2262,7 +2340,7 @@ def big_page(p, sections):
     p.gate = [BIG_ON]
     cover = big_cover_img()
     # Blocker + cover: catch taps on the empty parts and hide the normal page.
-    p.add(comp_button(clear_img(W, H - 64), clear_img(W, H - 64), 1, 2, W, H - 64), "Big UI", f"0 64 {W} {H - 64}", focusable=False)
+    p.add(comp_button(clear_img(W, H - 64), clear_img(W, H - 64), 1, 2, W, H - 64, hide_qlinks=True), "Big UI", f"0 64 {W} {H - 64}", focusable=False)
     p.image_inv(cover, f"0 64 {W} {H - 64}", [BIG_ON, panel_on(0)])
     n = len(sections)
     tw = (W - 32 - 10 * (n - 1)) // n
@@ -2383,7 +2461,8 @@ BIG["PATCH"][1]["knob_rows"] = None
 BIG["PATCH"][1]["knobs"] = [("Volume", "VOLUME"), ("Vel Sens", "VELOCITY"), ("Max Voices", "MAX VOICES"), ("Max Unison", "MAX UNISON")]
 
 for pg in PAGES:
-    big_page(pg, BIG[pg.name])
+    if pg.name in BIG:   # 1.6: the MPE page has no BIG layout
+        big_page(pg, BIG[pg.name])
 
 # The overlays go on top of every page, last, so they cover everything while open.
 for pg in PAGES:

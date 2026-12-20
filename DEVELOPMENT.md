@@ -290,6 +290,56 @@ patches and Breakcore genre, the SD card browser, the sample import, the WAV pic
 - host_sim's state round trip fails now and then on display-only params (Osc2 WT Live, F2 Cut Live, List Current); the
   same params, timing dependent, passed on other runs. Not from these changes.
 
+## 1.6 (2026-12-16 to 2026-12-20)
+On the user's MPC Live III (Gen2), MPC 3.11 (device, 2026-12-17): the MPE badge, the Sounds mode tile, Warpline's MPE page
+and the MPE INPUT readout work; the MPC preset menu shows Presets/ in Type and Genre folders and loads them. The pads send
+plain notes on channel 1 with polyphonic pressure (readout CH1, S0), and 3.11 has no setting to turn MPE on for a plugin
+track, so per-note slide and bend were tested offline only (test_v16).
+- **SDK 1.2:** `framework/` updated (adds `mpc_mpe.h`, `dsp/mpe.h`). The official `tools/build.py` has no `build-extra.json`, so
+  `tools/patch_sdk_build.py` adds it (include dirs, arm link flags, VST files); `BUILD.bat` runs it before every build (a no-op
+  once patched). It also fixes SDK 1.2's `tools/host-sim/host_sim.cpp`, which used POSIX `getline()` and so failed to build on
+  Windows (2026-12-17, on the user's PC); the build then fell back to an old `params.json`, without the MPE parameters, and
+  skipped the MPE page. The 1.2 validator prints about 4000 "Q-Link rectangle cuts through" warnings for the full-page overlays (panels,
+  browser, BIG): expected, no errors.
+- **MPE:** `enableMpe()` with fixed destinations is the last parameter block (455-462: lock, on, zone, channels, bend range, perf
+  lock, press on, slide on). `plugin.json` has `"supportsMPE": true`. `process()` reads `mpe()` / `mpePerformance()` once per
+  block. With MPE on, `handleMidi` sends a note channel's pitch bend to `VitalCore::channelPitchBend` (Vital's per-channel wheel,
+  a fixed 48 semitone range, so the value is scaled by bend range / 48), its channel pressure to `channelPressureOf` and CC 74 to
+  `channelSlide`; master channel bend and pressure stay zone-wide, master CC 74 slides every channel. Press / Slide Off send 0.
+  Switching MPE on or off clears every channel's bend, pressure and slide and the zone bend. `loadExtraState` skips the
+  parameters of a locked MPE group (`isMpeLocked`) when it restores the saved values. MPE off is unchanged from 1.5.
+- **Slide in the factory patches:** `tools/add_slide.py` adds slide -> osc_1_wave_frame 0.25 to every factory patch (first free
+  slot); `make_factory.cpp` has it in the house style. Slide is 0 unless MPE sends CC 74, so the patches sound as before.
+- **MPE page:** Warpline's own tab "MPE" (F6 sub-page 2, `tools_build_skin.py`), so the SDK build adds none. The SDK's
+  generated page uses MPC menu boxes for Channels and Bend Range, and on the device (Live III, MPC 3.11, 2026-12-17) they
+  opened an empty menu and could not be changed: the menu overlay is still empty for VST2 plugins (NOTES.md 2026-09-24).
+  Here everything is a tap: MPE ON, LOWER / UPPER, a 1-15 row for Channels, bend buttons 1 2 3 7 12 24 48 96 (each a
+  Button with buttonId k of 97), the two LOCKs, PRESS, SLIDE, and the input readout; Q-Links 1-8 turn them (Q-Link 4 =
+  any bend range). The MPE pill on PATCH (lamp = MPE On) and BACK set `CurrentSubTab`; both hide while a panel is open
+  or BIG is on. No `mpe_ui.json`.
+- **MPE readout:** with MPE On, "Pressure In" (MACROS box on MAIN, MPE INPUT on the MPE page) shows `CH<n> P<press>
+  S<slide>`: the last note-on's channel tells whether the track sends MPE at all (2026-12-17, offline).
+- **Q-Link outlines:** the full-screen blockers of the panels, the browser and BIG are version-4 components with
+  `hideQLinkBounds`, so the page's Q-Link columns are not outlined through them.
+- **Sounds mode tile / Track Edit icon:** `tools/make_browser_images.py` writes `browser_images/soundsmode.png` (270 x 110, the
+  name kept clear of the MPE badge corner) and `trackedit.png` (64 x 64); the SDK build copies them.
+- **MPC preset files:** `tools/make_presets.py` writes `Presets/` (1538 files: Init, 659 by type in group "Type", 878 by
+  genre in group "Genre"; names without hyphens, `0000-` numbering) in the SDK's documented .xpl format (`<state64>` = JUCE
+  FBCh bank around an `MPCP` chunk with no parameters and extra state `WLP1` + u32 length + path under Content/Patches).
+  `loadExtraState` loads that patch by file name (`findPatchIndex`), as a list tap does; MPE and the other settings are not
+  touched. The SDK's `presets.py` stores the whole plugin state per preset, which for Warpline is the patch text (hundreds of
+  MB in all), so it is not used. No `addProgram` any more (the SDK: never both). `BUILD.bat` runs `make_presets.py`;
+  `build-extra.json` `"extraDirs": ["Presets"]` (added by `patch_sdk_build.py`, after the SDK's own `make_presets`, which
+  clears `Presets/`) copies it. `test_v16 <so> <chunk> <patch>` loads one. Offline 2026-12-17; inMusic says the MPC
+  preset browser reading Presets/ is read from its source, not verified on standalone.
+- **Display updates:** the SDK 1.2 docs say a display update rebuilds the whole page. The worker now spaces them at least 60 ms
+  apart (the flag stays set, so the last change still shows); knob turns on GRAINZ / ARP / MOD and list drags used to ask for
+  one per step.
+- **Tests:** `tools/test_v16.cpp` (ASan): MPE params last, `effCanDo mpcMPESettings`, MPE off keeps the patch's bend range, a
+  +12 st bend on one channel is an octave (bend range 48 and 24), a note on another channel stays put, master bend moves all,
+  pressure + slide play, Param Lock keeps MPE On on a state load and only then. `test_v15` passes. The 1.2 host_sim's MPE checks
+  pass; its state round trip still fails now and then on the display-only params (List Current, List CPU n, Arp Position).
+
 ## Desktop beta (2026-11-27)
 
 - `desktop/CMakeLists.txt`: `warpline_engine` is the MPC plugin (src/, vital/, shim/) as a library with `VSTPluginMain`;
@@ -339,6 +389,7 @@ patches and Breakcore genre, the SD card browser, the sample import, the WAV pic
   - At block 512 the parameter sweep sometimes warns about denormals inside Vital's engine; that warning is harmless.
 - Always try a build on the MPC before releasing: every page, the Q-Links, the browser, save and reload a project.
 
+- 1.6 test: `tools/test_v16.cpp` (MPE; build line at the top), run under ASan.
 - 1.5 test: `tools/test_v15.cpp` (SD card browser and table names; needs a folder of test WAVs, see its header), run under ASan.
 - 1.4 test: `tools/test_v14.cpp` (chord, pressure, RANDOM, LIGHT, macro names, WAV tables with `WARPLINE_USER_TABLES`,
   engine thread), run under ASan.

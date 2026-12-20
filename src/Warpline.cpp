@@ -740,9 +740,9 @@ class Warpline : public mpc::Plugin {
       for (int i = 0; i < numParams(); ++i)
         dirty_[i].store(false);
 
-      // Every patch is also a program: the MPC preset list becomes the patch browser.
-      for (int i = 0; i < static_cast<int>(patches_.size()); ++i)
-        addProgram(trimName(patches_[i].name, 24).c_str(), { static_cast<float>(i) });
+      // 1.6: no built-in programs. The factory patches reach the MPC's preset browser as MPC preset files
+      // (Presets/*.xpl, in folders by type and by genre, tools/make_presets.py); the SDK says to ship one or the
+      // other, never both. 1.5 and earlier listed every patch here as a program, in one flat list.
 
       loadFavourites();
       core_ = std::make_unique<VitalCore>();
@@ -870,6 +870,17 @@ class Warpline : public mpc::Plugin {
       arp_.beginBlock(bpm, playing, playing ? ctx.transport.ppqPos : 0.0);
       if (gen_dirty_.exchange(false))
         gen_.setSettings(genSettings());
+      mpe_now_ = mpe();   // 1.6: the MPE settings, once per block
+      mpe_perf_ = mpePerformance();
+      if (mpe_now_.enabled != mpe_was_on_) {   // MPE switched: no per-channel bend, pressure or slide left behind
+        for (int ch = 0; ch < 16; ++ch) {
+          core_->channelPitchBend(ch, 0.0f);
+          core_->channelPressureOf(ch, 0.0f);
+        }
+        core_->slideAll(0.0f);
+        core_->pitchBend(0.0f);
+        mpe_was_on_ = mpe_now_.enabled;
+      }
       bool gen_on = gen_in_use_.load();
       double gen_beats = Arp::beatsPerStep(gen_.settings().rate);
 
@@ -1290,6 +1301,19 @@ class Warpline : public mpc::Plugin {
         pos += 4;
         return true;
       };
+      // 1.6: an MPC preset file (tools/make_presets.py): "WLP1" + u32 length + the patch's path under
+      // Content/Patches ("" = Init). Load that patch as a tap in the list would; nothing else changes.
+      if (size >= 8 && std::memcmp(data, "WLP1", 4) == 0) {
+        uint32_t len = 0;
+        std::memcpy(&len, data + 4, 4);
+        if (8 + static_cast<size_t>(len) > size) return;
+        std::string rel(reinterpret_cast<const char*>(data + 8), len);
+        // The full path differs per drive; findPatchIndex falls back to the file name (factory patches come first).
+        int index = rel.empty() ? 0 : findPatchIndex(rel);
+        set(kPatch, static_cast<float>(index));
+        notifyHostParameterChanged(kPatch);
+        return;
+      }
       if (size < 4 || std::memcmp(data, "VTM1", 4) != 0)
         return;
       pos = 4;
@@ -1355,7 +1379,7 @@ class Warpline : public mpc::Plugin {
       // Older projects have fewer parameters: only their engine controls line up with today's.
       uint32_t usable = n == kParamsV1 ? static_cast<uint32_t>(kExposedEndV1) : n;
       for (uint32_t i = 0; i < usable && static_cast<int>(i) < numParams(); ++i) {
-        if (static_cast<int>(i) == kPatch) continue;
+        if (static_cast<int>(i) == kPatch || mpeLockedNow(static_cast<int>(i))) continue;
         setNormalised(static_cast<int>(i), values[i]);
       }
       setNormalised(kPatch, (!found_by_path && n > static_cast<uint32_t>(kPatch)) ? values[kPatch]
@@ -1777,7 +1801,12 @@ class Warpline : public mpc::Plugin {
           lock.lock();
           display_dirty_.store(true);
         }
-        if (display_dirty_.exchange(false)) {
+        // 1.6: a display update rebuilds the whole MPC page (SDK 1.2 docs), so they are spaced at least 60 ms apart:
+        // a knob turn or a list drag used to ask for one on almost every step. The flag stays set until it is
+        // served, so the last change always shows.
+        if (display_dirty_.load() && nowNs() - last_display_ns_ >= kDisplayGapNs) {
+          display_dirty_.store(false);
+          last_display_ns_ = nowNs();
           lock.unlock();
           requestDisplayUpdate();
           lock.lock();
@@ -1922,6 +1951,35 @@ class Warpline : public mpc::Plugin {
     template <typename NoteFn>
     void handleMidi(const mpc::MidiEvent& m, NoteFn& send) {
       int channel = m.channel();
+      // 1.6 MPE: a note channel's pitch bend, pressure and slide are that note's own (Vital keeps them per channel);
+      // the master channel's are the whole zone's. While MPE is off, nothing changes from 1.5.
+      if (m.isNoteOn())
+        note_ch_in_.store(channel + 1);   // 1.6: shown in the MPE readout (which channel the MPC plays on)
+      if (mpe_now_.enabled) {
+        uint8_t st = m.status();
+        bool note_ch = mpe_now_.isNoteChannel(channel);
+        if (st == 0xE0 && note_ch) {
+          int bend = (m.data[2] << 7) | m.data[1];
+          float semis = (bend - 8192) / 8192.0f * mpe_now_.bendRange;
+          core_->channelPitchBend(channel, std::clamp(semis / 48.0f, -1.0f, 1.0f));   // Vital: +-48 per note
+          return;
+        }
+        if (st == 0xD0 && note_ch) {
+          float v = m.data[1] / 127.0f;
+          pressure_in_.store(v);
+          core_->channelPressureOf(channel, mpe_perf_.pressOn ? v : 0.0f);
+          return;
+        }
+        if (st == 0xB0 && m.data[1] == 74) {
+          slide_in_.store(m.data[2] / 127.0f);
+          float v = mpe_perf_.slideOn ? m.data[2] / 127.0f : 0.0f;
+          if (note_ch)
+            core_->channelSlide(channel, v);
+          else
+            core_->slideAll(v);
+          return;
+        }
+      }
       if (m.isNoteOn()) {
         arp_channel_ = channel;
         int root = m.data[1] & 127;
@@ -2316,6 +2374,12 @@ class Warpline : public mpc::Plugin {
           int index = screen(mpc::floatParam(("osc_" + n + "_bar_" + m).c_str(), ("Osc" + n + " Bar " + m).c_str(), 0.0f, 1.0f, 0.5f));
           if (o == 0 && b == 0) bar_first_index_ = index;
         }
+      // 1.6: MPE, the SDK's standard MPE parameters (ids and names fixed by the MPC). LAST: they are appended, and
+      // nothing may come after them. Fixed destinations: Press is Vital's aftertouch (the factory patches open the
+      // filter), Slide is Vital's slide (the factory patches move OSC 1 through its wavetable); a .vital patch of your
+      // own uses them as it was designed.
+      mpc::MpeOptions mpe_options;
+      enableMpe(mpe_options);
       suffix_.resize(numParams());
       suffix_[strum_index_] = " ms";
       signed_.resize(numParams(), false);
@@ -2468,6 +2532,9 @@ class Warpline : public mpc::Plugin {
         }
       }
     }
+
+    // 1.6: while an MPE section's Param Lock is on, loading a state keeps that section as it is (the SDK's rule).
+    bool mpeLockedNow(int index) const { return isMpeLocked(index, mpeLockedGroups()); }
 
     void reopenBrowser() {
       if (browser_index_ < 0)
@@ -2981,6 +3048,13 @@ class Warpline : public mpc::Plugin {
         return true;
       }
       if (index == pressure_index_ && pressure_index_ >= 0) {
+        const mpc::MpeParams& mp = mpeParams();
+        if (mp.on >= 0 && getBool(mp.on)) {   // 1.6: what MPE input arrives (channel 1 only = the track sends no MPE)
+          out = "CH" + std::to_string(note_ch_in_.load()) + " P" +
+                std::to_string(static_cast<int>(std::lround(pressure_in_.load() * 100.0f))) + " S" +
+                std::to_string(static_cast<int>(std::lround(slide_in_.load() * 100.0f)));
+          return true;
+        }
         out = "PRESSURE " + std::to_string(static_cast<int>(std::lround(plain * 100.0f))) + "%";
         return true;
       }
@@ -3216,8 +3290,16 @@ class Warpline : public mpc::Plugin {
       updateUserMarks();
       if (pressure_index_ >= 0) {   // 1.4: the pressure readout
         float v = pressure_in_.load();
-        if (std::fabs(v - getNormalised(pressure_index_)) >= 0.02f || (v == 0.0f && getNormalised(pressure_index_) != 0.0f)) {
-          setNormalised(pressure_index_, v);
+        // 1.6: with MPE on it also shows slide and the note channel; a change there nudges the value so the MPC
+        // reads the text again
+        int key = note_ch_in_.load() * 1000 + static_cast<int>(slide_in_.load() * 50.0f);
+        bool other = key != readout_key_;
+        readout_key_ = key;
+        if (other || std::fabs(v - getNormalised(pressure_index_)) >= 0.02f || (v == 0.0f && getNormalised(pressure_index_) != 0.0f)) {
+          float shown = v;
+          if (other && std::fabs(v - getNormalised(pressure_index_)) < 0.001f)
+            shown = v > 0.5f ? v - 0.001f : v + 0.001f;
+          setNormalised(pressure_index_, shown);
           notifyHostParameterChanged(pressure_index_);
         }
       }
@@ -3354,6 +3436,8 @@ class Warpline : public mpc::Plugin {
     std::atomic<bool> list_marker_dirty_ { false };
     std::atomic<bool> list_scroll_from_plugin_ { false };
     std::atomic<bool> display_dirty_ { false };
+    static constexpr int64_t kDisplayGapNs = 60LL * 1000 * 1000;
+    int64_t last_display_ns_ = 0;   // worker thread only
     int live_first_index_ = -1;
     std::array<int, 5> live_base_index_ {};
     std::atomic<bool> live_view_ { false };
@@ -3469,6 +3553,9 @@ class Warpline : public mpc::Plugin {
     std::atomic<int> file_cmd_{ -1 };
     std::atomic<bool> genre_from_browser_{ false };   // the GENRE menu was opened from the browser
     int osc_wav_first_index_ = -1, wave_bars_index_ = -1, bar_first_index_ = -1;
+    mpc::MpeSettings mpe_now_;      // 1.6: read once per block (audio / engine thread)
+    mpc::MpePerformance mpe_perf_;
+    bool mpe_was_on_ = false;
     std::array<int, 3> bars_drawn_{ { -1, -1, -1 } };   // per oscillator: table id * 1000 + frame last drawn (-1 = flat)
     mutable std::mutex file_mutex_;
     std::string file_dir_, file_root_, file_top_, file_note_;   // current folder, the start folder, the highest folder
@@ -3483,6 +3570,9 @@ class Warpline : public mpc::Plugin {
     bool strum_alt_down_ = false;
     std::array<bool, 128> chord_note_started_ {};
     std::atomic<float> pressure_in_{ 0.0f };
+    std::atomic<float> slide_in_{ 0.0f };   // 1.6: last CC 74 (MPE readout)
+    std::atomic<int> note_ch_in_{ 0 };      // 1.6: 1-based channel of the last note-on
+    int readout_key_ = -1;                  // worker thread
     std::array<int, kListRows> cpu_marks_ { -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1 };
     // Chord mode (render side): the notes each played key started, and how many keys hold each note.
     std::array<std::array<int8_t, 8>, 128> chord_held_ {};

@@ -298,6 +298,11 @@ void VitalCore::polyPressure(int note, float value, int channel) {
   engine_->setAftertouch(static_cast<vital::mono_float>(note), value, 0, channel);
 }
 
+void VitalCore::channelPitchBend(int channel, float value) { engine_->setPitchWheel(value, channel); }
+void VitalCore::channelPressureOf(int channel, float value) { engine_->setChannelAftertouch(channel, value, 0); }
+void VitalCore::channelSlide(int channel, float value) { engine_->setChannelSlide(channel, value, 0); }
+void VitalCore::slideAll(float value) { engine_->setChannelRangeSlide(0, vital::kNumMidiChannels - 1, value, 0); }
+
 void VitalCore::sustain(bool on) {
   if (on)
     engine_->sustainOnRange(0, vital::kNumMidiChannels - 1);

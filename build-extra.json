@@ -18,5 +18,8 @@
   ],
   "armLinkFlags": [
     "-lpthread"
+  ],
+  "extraDirs": [
+    "Presets"
   ]
 }

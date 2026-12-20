@@ -49,6 +49,11 @@ class VitalCore {
     void modWheel(float value);            // 0..1
     void channelPressure(float value);     // 0..1
     void polyPressure(int note, float value, int channel);   // 0..1, one note (1.4: MPC pads)
+    // 1.6 MPE: one channel's own pitch bend (-1..1 of Vital's 48 semitone per-note range), pressure and slide (0..1).
+    void channelPitchBend(int channel, float value);
+    void channelPressureOf(int channel, float value);
+    void channelSlide(int channel, float value);
+    void slideAll(float value);
     void sustain(bool on);
     void setBpm(float bpm);
     void setTime(double seconds);

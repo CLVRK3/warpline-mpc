@@ -17,5 +17,10 @@ and modulation sources and destinations use Vital's names too (`env_2`, `lfo_1`,
 
 Note (1.4): some shipped patches were tuned by hand after generation, so a full `make_factory` run is not a drop-in
 replacement for `Content/Patches`: generate into another folder and copy only the patches you changed (`FACTORY_ONLY`
-builds a subset). After changing patches, run `python3 tools/add_pressure.py` (pad pressure), `python3 tools/genres.py`
+builds a subset). After changing patches, run `python3 tools/add_pressure.py` (pad pressure), `python3 tools/add_slide.py` (1.6: MPE slide), `python3 tools/genres.py`
 and `python3 tools/cpu_ratings.py ./bench_patches` (CPU marks; build `bench_patches.cpp` like make_factory).
+
+# Other tools
+
+- `patch_sdk_build.py` (1.6): adds `build-extra.json` support to the MPC Plugin SDK's `tools/build.py`. `BUILD.bat` runs it.
+- `make_browser_images.py` (1.6): draws `browser_images/soundsmode.png` and `trackedit.png` (Sounds mode tile, Track Edit icon).

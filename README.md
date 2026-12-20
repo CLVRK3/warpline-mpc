@@ -9,6 +9,13 @@ Designed for the **MPC Live III / MPC XL** (64-bit). It also builds for the 32-b
 
 ![Warpline on the MPC](docs/screenshots/warpline.png)
 
+**New in 1.6.0:** **MPE**. Turn it on with the **MPE** button on F6 PATCH and each note gets its own pitch bend, pressure and
+slide from an MPE controller (the MPC Live III's pads send per-note pressure; per-note slide and bend need a future MPC
+update). Every factory patch now
+moves OSC 1 through its wavetable with slide. Built with MPC Plugin SDK 1.2: Warpline gets its own tile in Sounds mode and its
+own Track Edit icon, the Q-Link outlines no longer show through the panels, and the screen is redrawn less often. The MPC's
+preset menu has the factory patches in folders, by type and by genre.
+
 **New in 1.5.0:** load any WAV on your SD card into an oscillator (**BROWSE SD CARD** in the TABLES menus); samples are
 imported by pitch, one real cycle per frame, with smooth loops. 140 new patches for house, DnB / jungle, UK garage and breakcore
 (659 in all), and a **Breakcore** genre in the GENRE menu. A **BIG** button next to the Warpline name switches every page to a
@@ -51,6 +58,8 @@ The 659 factory patches are included in the plugin folder. To add your own patch
 
 ## Build and install from source
 1. Double-click **`BUILD.bat`** in this folder. It runs `python tools\build.py "plugins\Warpline"` and then packages the result.
+   Since 1.6 it needs MPC Plugin SDK 1.2 or later. It first runs `tools\patch_sdk_build.py`, which adds `build-extra.json`
+   support (the Vital engine's include folders) to the SDK's `tools\build.py`; the official SDK has no such setting.
    The engine is large, so the first build takes a few minutes per target.
    Output: `plugins\Warpline\build\CLVRKE - VST - Warpline\`, zip in `plugins\Warpline\dist\`.
 2. Copy the folder **`CLVRKE - VST - Warpline`** into **`VST2 Plugins`** at the root of a USB drive or SD card.
@@ -59,8 +68,8 @@ The 659 factory patches are included in the plugin folder. To add your own patch
 
 ## Your own .vital patches
 Put `.vital` files in a folder called **`Warpline/Patches`** at the root of the **same drive** as the `VST2 Plugins` folder
-(subfolders are fine). Restart the plugin, and they appear after the factory patches, each with a two-letter type code (see below), both in the **Patch** control
-and in the MPC's own preset list. Installed with the release installer or the Plugin Manager? See
+(subfolders are fine). Restart the plugin, and they appear after the factory patches, each with a two-letter type code (see below), in the **Patch** control
+and Warpline's own lists (since 1.6 the MPC's preset menu lists the factory patches only, in folders; see "MPC preset menu"). Installed with the release installer or the Plugin Manager? See
 [Installing preset banks](#installing-preset-banks-vitalbank-and-vital) for where the folder goes.
 
 - Wavetables, LFO shapes, the modulation matrix, macros, effects and tuning stored in the patch are all loaded.
@@ -128,11 +137,43 @@ Every patch name starts with a two-letter code for its type, so lists sort and r
 - Up to 1000 of your own patches are listed (1.4; was 6000 in total), after Init and the factory set. Names show up to 24
   characters. The PATCH boxes always show the playing patch's name; MPC's own list of names (the data wheel steps through it)
   picks up newly added patches of yours after the next MPC restart.
-- The list (Patch control and the MPC preset list) is sorted by type, then name: factory patches first, then yours.
+- The list (Patch control and Warpline's lists) is sorted by type, then name: factory patches first, then yours.
 
 **Filtering:** the **TYPE** box in the patch bar (on every page) and the TYPE FILTER box on the PATCH page choose a type. Picking one jumps to that
 type's first patch, and from then on the ‹ › arrows step only through that type and wrap around. **ALL** steps through everything.
 The data wheel and Q-Link 1 on the Patch control still go through the whole list.
+
+## MPC preset menu (1.6)
+The MPC's own **PRESET** menu (Main mode, under the plugin's name) lists the factory patches in folders, like the MPC's own
+instruments: **Type** (Arp, Bass, Bell, ... Vocal) and **Genre** (Trap & Rage, House & Techno, DnB & Jungle, UK Garage,
+Breakcore and the rest). A patch is in its type folder and in each of its genres' folders. Picking one loads that patch
+just as tapping it in Warpline's list does: arp, GRAINZ, MPE and your other settings stay as they are. **Init** is first.
+- They are MPC preset files (`Presets/*.xpl` in the plugin folder, made by `tools/make_presets.py`, a few hundred bytes
+  each: a reference to the patch, not a copy). Names have no hyphens ("2 Step", not "2-Step"): the MPC splits file names
+  at them.
+- Until 1.5 the menu was one flat list of every patch (VST programs). The SDK says to ship one or the other, so 1.6 has no
+  programs. Old projects are not affected: they save Warpline's whole state.
+- Your own patches are not in this menu; pick them in Warpline. Presets you save from the MPC menu go in the MPC's User bank
+  and keep the whole patch.
+
+## MPE (1.6)
+Warpline is an MPE instrument (it shows the MPE badge in the MPC's browser). Tap **MPE** on F6 PATCH (next to RANDOM; its lamp
+is lit while MPE is on) for the MPE page: **MPE ON**, Lower / Upper zone, note channels (1-15), pitch bend range (tap
+1, 2, 3, 7, 12, 24, 48 or 96 semitones, or turn Q-Link 4 for any value; 48 by default), the **PRESS** and **SLIDE**
+switches and the two LOCKs. **BACK** returns to PATCH.
+- **What sends MPE:** an MPE controller (USB MIDI) works today. The MPC Live III's pads do not yet: on MPC 3.11 they send
+  ordinary notes on channel 1 with per-note pressure to plugin tracks, and there is no setting to turn MPE on for a plugin
+  track (tested 2026-12-17). Per-note pressure works anyway (see Pad pressure); slide and per-note bend follow once the
+  MPC sends MPE, with no Warpline update needed.
+- The MPE INPUT box on the MPE page (and the MACROS box on MAIN) shows `CH3 P40 S55`: the last note's channel, its press and
+  slide. If CH stays 1, the MPC is not sending MPE.
+- With MPE on, each note's own pitch bend, pressure and slide (CC 74) move only that note; the master channel's move every
+  note. Press is Vital's aftertouch source (every factory patch opens its filter with it), Slide is Vital's slide source (every
+  factory patch moves OSC 1 through its wavetable with it). Your own .vital patches use aftertouch and slide as they were made.
+- With MPE off, everything works as in 1.5: pitch bend, pressure and CC 74 reach every note as before.
+- **Param Lock** keeps the MPE settings when you load a project or preset (the MIDI Settings and the Press / Slide switches
+  each have their own lock). Turning MPE on from the MPC's MPE preferences turns the MIDI Settings lock on.
+- The MPE page is not in the BIG layout: switch BIG off to reach it.
 
 ## Pad pressure (1.4)
 Every factory patch opens its filter with pad pressure (aftertouch, polyphonic or channel), on top of the TONE macro. Warpline
@@ -311,7 +352,7 @@ are generated by Warpline (no samples) and take a moment to build, so the sound 
   GENRE, SHOW and search), never the one already playing.
 - **PATCH page list:** the same list, nine rows at a time, with its own scroll bar and DRAG/TAP switch.
 - The MPC's own double-tap menus show plugin lists without any text, so Warpline does not use them. The arrows, the data wheel
-  on the big PATCH box, Q-Link 1 and the MPC's preset list (every patch is a program) also change patches.
+  on the big PATCH box, Q-Link 1 and the MPC's preset menu (1.6: in folders by type and by genre) also change patches.
 
 ## Factory patches (659)
 Init plus 659 patches in 14 types (at least 10 of each). They use about 135 different wavetables from more than 50 wavetable families, 7 of
@@ -382,8 +423,8 @@ Create it if it isn't there yet. It sits outside the plugin folder, so your bank
    Subfolders are fine, and only the `.vital` files are used. The wavetables are stored inside each patch, so the separate
    `Wavetables` folder is not needed (you can leave it there or delete it).
 3. Reload Warpline on the MPC: remove it from the track and load it again, or reopen the project. The list is read when the
-   plugin loads. The bank's patches appear after the factory ones, each with its two-letter type code, in the Patch control,
-   the browser and the MPC preset list.
+   plugin loads. The bank's patches appear after the factory ones, each with its two-letter type code, in the Patch control
+   and the browser.
 
 **Single `.vital` files** go straight into `Warpline/Patches` or any subfolder of it. If you have Vital on your computer,
 your own presets are usually in `Documents/Vital/User/Presets` (Windows) and can be copied across the same way.

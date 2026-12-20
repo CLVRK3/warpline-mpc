@@ -7,6 +7,7 @@
   "uid": "CvVm",
   "numInputs": 0,
   "numOutputs": 2,
+  "supportsMPE": true,
   "category": "Synth",
   "file32": "VST/warpline-arm32.so",
   "file64": "VST/warpline-arm64.so",
