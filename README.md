@@ -44,6 +44,12 @@ its state and opens its panel.
 **Download:** the [Releases](https://github.com/CLVRK3/warpline-mpc/releases) page, or install it from the
 [Open MPC catalog](https://open-mpc.github.io/) with the OpenMPC Plugin Manager.
 
+## Support Warpline
+Warpline is free and open source, and it always will be. If it has become part of your music and you'd like to support
+its development, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/clvrke)**. Tips are entirely optional and
+help cover the time and tools that go into each update. Thank you! Bug reports and ideas (GitHub issues or Reddit) help
+just as much.
+
 ## Install a release
 Download from the [Releases](https://github.com/CLVRK3/warpline-mpc/releases) page:
 - **MPC OS 3.10.1 and later (any MPC):** `warpline-X.Y.Z-mpc.zip`. Unzip it, copy the folder **`CLVRKE - VST - Warpline`** into
